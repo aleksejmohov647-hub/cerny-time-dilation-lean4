@@ -19,12 +19,11 @@ jobs:
             exit 1
           fi
 
-      - name: Install Lean 4 via elan
+      - name: Install Lean 4 and compile
         run: |
-          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-
-      - name: Compile CernyBiasedSync_Verified.lean
-        run: |
-          lean --version
-          lean CernyBiasedSync_Verified.lean
+          set -e
+          curl -sSLf https://github.com | tar xz
+          ./elan-init -y --default-toolchain leanprover/lean4:stable
+          rm -f elan-init
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lean" CernyBiasedSync_Verified.lean
