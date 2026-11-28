@@ -159,12 +159,12 @@ theorem phiC4_matches_cernyNum4 (u v : Int) :
     over arbitrary rationals p = u / v:
     u * Phi(a(S)) + (v - u) * Phi(b(S)) = v * Phi(S) - 6 u^2 (v - u) -/
 theorem bellman_C4_all_transient (u v : Int) :
-    ∀ mask ∈ [3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15],
+    ∀ mask ∈,
       u * phiC4 u v (actA 4 mask) + (v - u) * phiC4 u v (actB mask) =
         v * phiC4 u v mask - 6 * u * u * (v - u) := by
   intro mask hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    (dsimp [phiC4, actA, actB]; omega)
+    (dsimp [phiC4, actA, actB]; grind)
 
 end CernyBiasedSync
