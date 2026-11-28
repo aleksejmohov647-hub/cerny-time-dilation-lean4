@@ -19,12 +19,10 @@ jobs:
             exit 1
           fi
 
-      - name: Install Lean 4
-        uses: leanprover/lean-action@v1
-        with:
-          build: false
-          test: false
-          lint: false
+      - name: Install Lean 4 via elan
+        run: |
+          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Run standalone Lean check
         run: |
