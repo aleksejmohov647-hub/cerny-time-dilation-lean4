@@ -1,3 +1,31 @@
+name: Build & Check Zero-Sorry
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-lean:
+    name: Verify Lean 4 Certificates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4 (stable release)
+        run: |
+          TAG=$(gh release list -R leanprover/lean4 --exclude-drafts --exclude-pre-releases -L 1 --json tagName -q '.[0].tagName')
+          gh release download "$TAG" -R leanprover/lean4 -p "*linux.tar.zst" -O /tmp/lean.tar.zst
+          tar -xf /tmp/lean.tar.zst -C /tmp
+          mv /tmp/lean-*-linux "$HOME/lean4"
+          rm -f /tmp/lean.tar.zst
+          echo "$HOME/lean4/bin" >> $GITHUB_PATH
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Find and verify Lean 4 files
         run: |
           lean --version
@@ -7,21 +35,12 @@
             exit 1
           fi
 
-          echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
-          COUNT=0
           for file in $FILES; do
             echo "Checking $file..."
-            # Проверяем код без однострочных и многострочных комментариев
             CLEAN=$(perl -0777 -pe 's|/-.*?-/\s*||gs; s|--.*||g' "$file")
             if echo "$CLEAN" | grep -nE "\b(sorry|axiom|admit)\b"; then
               echo "Error: 'sorry', 'admit', or custom 'axiom' found in $file!"
               exit 1
             fi
             lean "$file"
-            echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
-            COUNT=$((COUNT + 1))
           done
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total verified:** $COUNT file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
-          echo "Successfully verified $COUNT Lean 4 file(s) with zero sorry/axioms."
