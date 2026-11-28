@@ -48,18 +48,21 @@ def actB (mask : Nat) : Nat :=
   let without0 := mask &&& (~~~1)
   if (mask &&& 1) == 1 then without0 ||| 2 else without0
 
-def popcount : Nat → Nat
-  | 0 => 0
-  | k + 1 => ((k + 1) &&& 1) + popcount ((k + 1) >>> 1)
+def popcountAux : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, k => (k &&& 1) + popcountAux fuel (k >>> 1)
+
+def popcount (k : Nat) : Nat :=
+  popcountAux 16 k
 
 theorem top_layer_contraction_3_to_8 :
-    (actA 3 7 == 7 ∧ popcount (actB 7) == 2) ∧
-    (actA 4 15 == 15 ∧ popcount (actB 15) == 3) ∧
-    (actA 5 31 == 31 ∧ popcount (actB 31) == 4) ∧
-    (actA 6 63 == 63 ∧ popcount (actB 63) == 5) ∧
-    (actA 7 127 == 127 ∧ popcount (actB 127) == 6) ∧
-    (actA 8 255 == 255 ∧ popcount (actB 255) == 7) := by
-  decide
+    (actA 3 7 = 7 ∧ popcount (actB 7) = 2) ∧
+    (actA 4 15 = 15 ∧ popcount (actB 15) = 3) ∧
+    (actA 5 31 = 31 ∧ popcount (actB 31) = 4) ∧
+    (actA 6 63 = 63 ∧ popcount (actB 63) = 5) ∧
+    (actA 7 127 = 127 ∧ popcount (actB 127) = 6) ∧
+    (actA 8 255 = 255 ∧ popcount (actB 255) = 7) := by
+  exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
 -- 4. Complete Exact Symbolic Bellman Verification for C_3 (4 Transient States)
 
