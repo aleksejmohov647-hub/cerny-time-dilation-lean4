@@ -15,27 +15,34 @@ def layerDeltaNum (k u v : Int) : Int :=
   6 * (k - 2) * u * (v - u) +
   3 * (k - 1) * (k - 2) * (v - u) * (v - u)
 
+macro "int_ring" : tactic =>
+  `(tactic| (
+    simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul,
+               Int.add_assoc, Int.add_left_comm, Int.add_comm,
+               Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+    omega))
+
 theorem telescoping_step (n u v : Int) :
     cernyNum (n + 1) u v - cernyNum n u v = layerDeltaNum (n + 1) u v := by
   dsimp [cernyNum, layerDeltaNum]
-  grind
+  int_ring
 
 theorem base_case_n2 (u v : Int) :
     cernyNum 2 u v = 6 * u * u := by
   dsimp [cernyNum]
-  grind
+  int_ring
 
 -- 2. Asymptotic Identities: Uniform Input (p = 1/2) and Cubic Lower Bound
 
 theorem uniform_half_poly (n : Int) :
     4 * cernyNum n 1 2 = 3 * (4 * n * n * n - 6 * n * n - 4 * n + 6) := by
   dsimp [cernyNum]
-  grind
+  int_ring
 
 theorem cubic_denom_identity (u v : Int) :
     4 * v * v * v - 27 * u * u * (v - u) =
       (2 * v - 3 * u) * (2 * v - 3 * u) * (v + 3 * u) := by
-  grind
+  int_ring
 
 -- 3. Constructive Subset Automaton Dynamics for C_n
 
@@ -45,7 +52,7 @@ def actA (n mask : Nat) : Nat :=
   low ||| high
 
 def actB (mask : Nat) : Nat :=
-  let without0 := mask &&& (~~~1)
+  let without0 := mask - (mask &&& 1)
   if (mask &&& 1) == 1 then without0 ||| 2 else without0
 
 def popcountAux : Nat → Nat → Nat
@@ -77,7 +84,7 @@ def phiC3 (u v : Int) (mask : Nat) : Int :=
 theorem phiC3_matches_cernyNum3 (u v : Int) :
     phiC3 u v 7 = cernyNum 3 u v := by
   dsimp [phiC3, cernyNum]
-  grind
+  int_ring
 
 theorem bellman_C3_all_transient (u v : Int) :
     (u * phiC3 u v (actA 3 3) + (v - u) * phiC3 u v (actB 3) = v * phiC3 u v 3 - 6 * u * u * (v - u)) ∧
@@ -85,7 +92,7 @@ theorem bellman_C3_all_transient (u v : Int) :
     (u * phiC3 u v (actA 3 6) + (v - u) * phiC3 u v (actB 6) = v * phiC3 u v 6 - 6 * u * u * (v - u)) ∧
     (u * phiC3 u v (actA 3 7) + (v - u) * phiC3 u v (actB 7) = v * phiC3 u v 7 - 6 * u * u * (v - u)) := by
   dsimp [phiC3, actA, actB]
-  grind
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> int_ring
 
 -- 5. Complete Exact Symbolic Bellman Verification for C_4 (11 Transient States)
 
@@ -108,7 +115,7 @@ def phiC4 (u v : Int) (mask : Nat) : Int :=
 theorem phiC4_matches_cernyNum4 (u v : Int) :
     phiC4 u v 15 = cernyNum 4 u v := by
   dsimp [phiC4, cernyNum]
-  grind
+  int_ring
 
 theorem bellman_C4_all_transient (u v : Int) :
     (u * phiC4 u v (actA 4 3)  + (v - u) * phiC4 u v (actB 3)  = v * phiC4 u v 3  - 6 * u * u * (v - u)) ∧
@@ -123,6 +130,6 @@ theorem bellman_C4_all_transient (u v : Int) :
     (u * phiC4 u v (actA 4 14) + (v - u) * phiC4 u v (actB 14) = v * phiC4 u v 14 - 6 * u * u * (v - u)) ∧
     (u * phiC4 u v (actA 4 15) + (v - u) * phiC4 u v (actB 15) = v * phiC4 u v 15 - 6 * u * u * (v - u)) := by
   dsimp [phiC4, actA, actB]
-  grind
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> int_ring
 
 end CernyBiasedSync
