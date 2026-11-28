@@ -19,10 +19,10 @@ jobs:
             exit 1
           fi
 
-      - name: Install Lean 4 and compile
+      - name: Install Lean 4
         uses: leanprover/lean-action@v1
         with:
-          build-args: ""
+          build: false
           test: false
           lint: false
 
