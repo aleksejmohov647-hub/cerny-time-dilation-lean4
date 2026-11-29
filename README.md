@@ -51,3 +51,7 @@ lean DiscreteTime7VL_UnifiedCore_Hardened.lean
 ```
 
 A zero exit code confirms complete kernel verification with zero `sorry` and zero custom axioms.
+## Repository Contents
+
+* **[`DiscreteTime7VL_UnifiedCore_Hardened.lean`](./DiscreteTime7VL_UnifiedCore_Hardened.lean)** — Complete, standalone Lean 4 proof artifact (23 verified theorems, `Init` only, zero `sorry`).
+* **[`7VL_UnifiedCore_v5.7_Revised (1).pdf`](./7VL_UnifiedCore_v5.7_Revised%20(1).pdf)** — 4-page technical overview with architecture tables, $\mathbf{PreOrd}$ fibration diagrams, Markov cycle distribution plots, and the exact Lean 4 bridge snippet.
