@@ -1,25 +1,53 @@
-# 7VL: Combinatorial Foundations of Discrete Time (Unified Verified Core v5.7)
+# 7VL: Combinatorial Space-Time & Observer Inversion Duality (Verified Core v5.7)
 
 **Author:** Alex Mokhov ([ORCID: 0009-0005-7759-1974](https://orcid.org))  
-**Environment:** Standalone Lean 4 (`Init` only, zero external dependencies, zero `sorry`)
+**Verification:** Standalone Lean 4 (`pure Init`, zero external dependencies, zero `sorry`)  
+**Zenodo Archive:** [DOI: 10.5281/zenodo.24043887](https://doi.org)
 
-## Summary
+---
 
-`DiscreteTime7VL_UnifiedCore_Hardened.lean` is a self-contained, machine-verified formalization of a pre-geometric combinatorial model of discrete space-time and observer logic. Rather than assuming a smooth manifold $\mathbb{R}^{3,1}$, discrete spatial and temporal structures are derived constructively from finite permutations ($n!$), derangements ($!n$), the Fano plane $\mathrm{PG}(2,2)$, and the signed rook monoid $\tilde{I}_4$, locked at the unique saturation root $n = 3$.
+## Overview
 
-## Verified Components
+This repository contains the machine-verified formalization (`DiscreteTime7VL_UnifiedCore_Hardened.lean`) and accompanying technical summary (`7VL_UnifiedCore_v5.7_Revised.pdf`) of a pre-geometric combinatorial model of discrete space-time and observer logic.
 
-1. **Exact Recurrences & Saturation ($n = 3$):** Proves that $n = 3$ is the unique root of the saturation jump equation $\Delta_{n+1} - \Delta_n = n(n+1) - 1$ (`uniqueness_saturation_root`) and the unique index yielding a prime subfactorial $!3 = 2$ (`uniqueness_prime_subfactorial`).
-2. **Fano Plane $\mathrm{PG}(2,2)$ & Dual Fibrations:** Formalizes incidence geometry, full collineation group $\mathrm{GL}(3,2)$ (order 168), line stabilizer $\mathrm{Stab}(\ell_0)$ (order 24), orbit decomposition $21 = 3 + 6 + 12$, regular action of $A_4$ on $\mathcal{H}_{12}$, and topological non-isomorphism of the dual fibered preorders $4 \times 3$ and $3 \times 4$ in $\mathbf{PreOrd}$ (`no_order_iso_4x3_and_3x4`).
-3. **Seven-Valued Singer Calibration Operator:** Verifies $\hat{K} = I_7 + \frac{1}{45}A$, strict invertibility $\det(45\hat{K}) > 0$, and the static Peano unit limit $\hat{K} \to I_7$ at zero syndrome kernel (`singer_calibration_and_classical_limit_verified`).
-4. **Signed Rook Monoid $\tilde{I}_4$:** Constructs a flat 16-field matrix realization `Mat4` of order 417 (`constructive_I4_count`, `ITilde4_closed_under_mul`), proves universal associativity (`mat4_mul_assoc`), and establishes unit group order $|U(\tilde{I}_4)| = 48$ (`units_ITilde4_order`).
-5. **Absorbing Markov Chain & $\mathbb{Z}^3$ Isotropy:** Verifies the stationary cycle $\pi = (16, 8, 15, 9)$ of $P_{240}$ on $S_3 \sqcup S_4$, reflection positivity, Yaglom conditional spectrum (`markov_reflection_positivity_and_yaglom_verified`), and $(55, 9)$ fourth-order isotropy of 24+24 lattice shells in $\mathbb{Z}^3$ (`stencil_shells_and_isotropy`).
-6. **Combinatorial Space-Time Inversion Duality Bridge:** Couples the base inversion deficit $\delta_{\mathrm{inv}} = 4 - 3 = 1$, full Markov cycle weight 48, vacuum flag orbit $|F_{\mathrm{vac}}| = 3$, calibration denominator $45 = 48 - 3$, and time-asymmetry factor $\chi = 48/45 = 16/15$ (`spacetime_inversion_duality_bridge`).
+Classical scalar counting (the forgetful cardinality functor $U : \mathbf{PreOrd} \to \mathbb{N}$) identifies $3 \times 4 = 4 \times 3 = 12$ and assumes a lossless unit increment independent of observer structure. When a finite observer is modeled as a syndrome projection $\Pi$ with a non-trivial kernel ($p_0 = \mu(\ker \Pi) > 0$), scalar counting splits into two topologically non-isomorphic preorders in $\mathbf{PreOrd}$:
+* **Spatial fibration $\mathcal{Q}_{4\times 3}$:** 4 base states $\times$ 3 fiber states.
+* **Inverted temporal fibration $\mathcal{Q}_{3\times 4}$:** 3 base states $\times$ 4 fiber states.
 
-## Verification
+By the pigeonhole principle ($|\mathrm{Fin}\,4| > |\mathrm{Fin}\,3|$), no order-preserving and order-reflecting isomorphism exists between $\mathcal{Q}_{4\times 3}$ and $\mathcal{Q}_{3\times 4}$, inducing a base inversion deficit $\delta_{\mathrm{inv}} = 4 - 3 = 1$. Its canonical realization over the signed rook monoid $\tilde{I}_4$ (order 417, unit group order 48) and the Fano plane $\mathrm{PG}(2,2)$ locks the system at the unique saturation root $n = 3$ and yields the irreversible time-asymmetry factor:
+
+$$\chi = \frac{48}{45} = \frac{16}{15}$$
+
+In the lossless observer limit ($\varepsilon \to 0$, $p_0 \to 0$), $\chi \to 1$ and the seven-valued Singer calibration operator $\hat{K} = I_7 + \frac{1}{45}A$ collapses to the classical identity matrix $I_7$.
+
+---
+
+## Repository Contents
+
+* **`DiscreteTime7VL_UnifiedCore_Hardened.lean`** — Complete, standalone Lean 4 proof artifact (23 verified theorems, `Init` only, zero `sorry`).
+* **`7VL_UnifiedCore_v5.7_Revised.pdf`** — 4-page technical overview with architecture tables, $\mathbf{PreOrd}$ fibration diagrams, Markov cycle distribution plots, and the exact Lean 4 bridge snippet.
+
+---
+
+## Formalized Architecture (23 Theorems in Lean 4)
+
+| Section | Mathematical Structure | Key Lean 4 Theorems |
+| :--- | :--- | :--- |
+| **1. Recurrences & Saturation** | Derangements $!n$, unique saturation jump root $\Delta_4 - \Delta_3 = 11$ at $n = 3$, unique prime subfactorial $!3 = 2$ | `uniqueness_saturation_root`, `uniqueness_prime_subfactorial` |
+| **2. Fano Plane $\mathrm{PG}(2,2)$** | Incidence geometry (21 flags), $\mathrm{GL}(3,2)$ (order 168), $\mathrm{Stab}(\ell_0)$ (order 24), orbits $21 = 3 + 6 + 12$, regular $A_4$ action on $\mathcal{H}_{12}$, non-isomorphism $\mathcal{Q}_{4\times 3} \not\cong \mathcal{Q}_{3\times 4}$ | `gl32_order`, `stab_l0_order`, `a4_order_and_regular_on_H12`, `no_order_iso_4x3_and_3x4` |
+| **3. Singer Calibration** | Operator $\hat{K} = I_7 + \frac{1}{45}A$, $\det(45\hat{K}) = 23\,918\,402\,052\,096 > 0$, static Peano limit ($\varepsilon = 0 \implies \hat{K} = I_7$) | `singer_calibration_and_classical_limit_verified` |
+| **4. Signed Rook Monoid $\tilde{I}_4$** | Flat 16-field `Mat4` realization of order $417$, associativity, closure under multiplication, unit group $|U(\tilde{I}_4)| = 48$ | `mat4_mul_assoc`, `constructive_I4_count`, `ITilde4_closed_under_mul`, `units_ITilde4_order` |
+| **5. Markov Chain & $\mathbb{Z}^3$** | Absorbing chain $P_{240}$ on $S_3 \sqcup S_4$, stationary cycle $\pi = (16, 8, 15, 9)$, reflection positivity, Yaglom spectrum, $(55, 9)$ $\mathbb{Z}^3$ fourth-order isotropy | `markov_reflection_positivity_and_yaglom_verified`, `stencil_shells_and_isotropy` |
+| **6. Space-Time Duality Bridge** | Coupling $\delta_{\mathrm{inv}} = 1$, cycle weight $48$, vacuum orbit $|F_{\mathrm{vac}}| = 3$, denominator $45$, and $\chi = 48/45 = 16/15$ | `spacetime_inversion_duality_bridge` |
+
+---
+
+## Local Verification
+
+With Lean 4 installed, verify the entire development directly with zero external packages:
 
 ```bash
 lean DiscreteTime7VL_UnifiedCore_Hardened.lean
 ```
 
-Requires only a standard Lean 4 toolchain (`Init` only; `Mathlib` is not used).
+A zero exit code confirms complete kernel verification with zero `sorry` and zero custom axioms.
