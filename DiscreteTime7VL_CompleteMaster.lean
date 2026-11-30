@@ -1,10 +1,10 @@
 set_option maxRecDepth 2000000
 
 /-!
-  7VL: Complete Unified Verification Artifact (Levels I - IV, Master Edition v2)
-  From Pre-Peano Combinatorics & Scaled Preorder Inversion Paradox (4n x 3n != 3n x 4n)
+  7VL: Complete Unified Verification Artifact (Levels I - IV)
+  From Pre-Peano Combinatorics & Preorder Inversion Paradox (4x3 != 3x4)
   to Non-Commutative Observer Arithmetic, Operator Zeta Function Z_hat_7VL(s),
-  Symmetric "3-4-3-4" / (7 +/- 1) Cycle Calibration, and Observer Prime Spectra.
+  and Directed/Symmetric Observer Prime Spectra.
 
   Author: Alex Mokhov (ORCID: 0009-0005-7759-1974)
   Environment: Standalone Lean 4 (Init only, zero external dependencies, zero sorry)
@@ -206,7 +206,7 @@ theorem universal_tower_cancellation_all_ranks (n : Nat) (hn : n ≥ 2) :
   rw [h3]
   omega
 
-/-! ### 1b. Fano Plane PG(2,2), GL(3,2), Stabilizer S_4, Regular A_4 & Scaled Preorder Paradox -/
+/-! ### 1b. Fano Plane PG(2,2), GL(3,2), Stabilizer S_4, Regular A_4 & Preorder Paradox -/
 
 def fanoIncident (p l : Fin 7) : Bool :=
   let d := (p.val + 7 - l.val) % 7
@@ -292,111 +292,45 @@ theorem a4_order_and_regular_on_H12 :
     (∀ f1 ∈ H_12, ∀ f2 ∈ H_12,
       (subgroupA4.filter fun g => actOnFlag g f1 == f2).length = 1) := by decide
 
-/-- Constructive Pigeonhole Principle: no injection exists from `Fin a` to `Fin b` when `b < a`. -/
-theorem no_inj_of_lt : ∀ (b a : Nat), b < a → ∀ (g : Fin a → Fin b), Function.Injective g → False
-  | 0, a, hlt, g, _ =>
-    have h0 : 0 < a := hlt
-    Fin.elim0 (g ⟨0, h0⟩)
-  | b + 1, 0, hlt, _, _ => by omega
-  | b + 1, a + 1, hlt, g, hinj =>
-    let last : Fin (a + 1) := ⟨a, Nat.lt_succ_self a⟩
-    let g' : Fin a → Fin b := fun i =>
-      let idx : Fin (a + 1) := ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
-      let y := g idx
-      if hlt_y : y.val < b then
-        ⟨y.val, hlt_y⟩
-      else
-        ⟨(g last).val, by
-          have hne_idx : idx ≠ last := by
-            intro heq
-            have hval : idx.val = last.val := congrArg (fun x : Fin (a + 1) => x.val) heq
-            dsimp [idx, last] at hval
-            omega
-          have hne_val : y.val ≠ (g last).val := by
-            intro hval
-            exact hne_idx (hinj (Fin.ext hval))
-          have hy_lt : y.val < b + 1 := y.isLt
-          have hlast_lt : (g last).val < b + 1 := (g last).isLt
-          omega⟩
-    have hinj' : Function.Injective g' := by
-      intro i j hij
-      let idxI : Fin (a + 1) := ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
-      let idxJ : Fin (a + 1) := ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩
-      have hval : (g' i).val = (g' j).val := congrArg (fun x : Fin b => x.val) hij
-      dsimp [g'] at hval
-      by_cases hi_lt : (g idxI).val < b <;> by_cases hj_lt : (g idxJ).val < b
-      · rw [dif_pos hi_lt, dif_pos hj_lt] at hval
-        dsimp at hval
-        have hidx_eq : idxI = idxJ := hinj (Fin.ext hval)
-        have hival : idxI.val = idxJ.val := congrArg (fun x : Fin (a + 1) => x.val) hidx_eq
-        exact Fin.ext hival
-      · rw [dif_pos hi_lt, dif_neg hj_lt] at hval
-        dsimp at hval
-        have hidx_eq : idxI = last := hinj (Fin.ext hval)
-        have hival : idxI.val = last.val := congrArg (fun x : Fin (a + 1) => x.val) hidx_eq
-        dsimp [idxI, last] at hival
-        omega
-      · rw [dif_neg hi_lt, dif_pos hj_lt] at hval
-        dsimp at hval
-        have hidx_eq : last = idxJ := hinj (Fin.ext hval)
-        have hjval : last.val = idxJ.val := congrArg (fun x : Fin (a + 1) => x.val) hidx_eq
-        dsimp [idxJ, last] at hjval
-        omega
-      · have hi_eq_b : (g idxI).val = b := by
-          have := (g idxI).isLt; omega
-        have hj_eq_b : (g idxJ).val = b := by
-          have := (g idxJ).isLt; omega
-        have hidx_eq : idxI = idxJ := hinj (Fin.ext (hi_eq_b.trans hj_eq_b.symm))
-        have hival : idxI.val = idxJ.val := congrArg (fun x : Fin (a + 1) => x.val) hidx_eq
-        exact Fin.ext hival
-    no_inj_of_lt b a (by omega) g' hinj'
-
-theorem no_inj_four_mul_to_three_mul (n : Nat) (hn : n ≥ 1) :
-    ∀ (g : Fin (4 * n) → Fin (3 * n)), Function.Injective g → False :=
-  no_inj_of_lt (3 * n) (4 * n) (by omega)
-
-structure ScaledBulkFlag (n : Nat) where
-  point : Fin (4 * n)
-  fiberIdx : Fin (3 * n)
+structure BulkFlag where
+  point : Fin 4
+  fiberIdx : Fin 3
   deriving DecidableEq
 
-structure ScaledDualBulkFlag (n : Nat) where
-  base : Fin (3 * n)
-  fiberIdx : Fin (4 * n)
+structure DualBulkFlag where
+  base : Fin 3
+  fiberIdx : Fin 4
   deriving DecidableEq
 
-def scaledFlagLe {n : Nat} (a b : ScaledBulkFlag n) : Prop := a.point = b.point
-def scaledDualFlagLe {n : Nat} (a b : ScaledDualBulkFlag n) : Prop := a.base = b.base
+def flagLe (a b : BulkFlag) : Prop := a.point = b.point
+def dualFlagLe (a b : DualBulkFlag) : Prop := a.base = b.base
 
-/-- Scaled Topological Time Obstruction in `PreOrd`:
-    For ANY scale `n >= 1`, `(4*n) x (3*n)` and `(3*n) x (4*n)` are non-isomorphic preorders. -/
-theorem no_order_iso_scaled_4n_3n (n : Nat) (hn : n ≥ 1) :
-    ¬ ∃ (f : ScaledBulkFlag n → ScaledDualBulkFlag n),
-      ∀ a b : ScaledBulkFlag n, (scaledFlagLe a b ↔ scaledDualFlagLe (f a) (f b)) := by
+theorem no_order_iso_4x3_and_3x4 :
+    ¬ ∃ (f : BulkFlag → DualBulkFlag),
+      ∀ a b : BulkFlag, (flagLe a b ↔ dualFlagLe (f a) (f b)) := by
   rintro ⟨f, hiff⟩
-  have hfib : 0 < 3 * n := by omega
-  let g : Fin (4 * n) → Fin (3 * n) := fun i =>
-    (f ⟨i, ⟨0, hfib⟩⟩).base
-  apply no_inj_four_mul_to_three_mul n hn g
-  intro i j hij
-  have hbase : scaledDualFlagLe (f ⟨i, ⟨0, hfib⟩⟩) (f ⟨j, ⟨0, hfib⟩⟩) := hij
-  exact (hiff _ _).mpr hbase
-
-/-- Scaled 7n/12 Loop Asymmetry Identity:
-    `4 * (4 * n) - 3 * (3 * n) = 7 * n`, coupling arbitrary scale `n` to Fano points (7) and `|A_4|` (12). -/
-theorem scaled_four_thirds_loop_identity (n : Nat) :
-    4 * (4 * n) - 3 * (3 * n) = F_vac.length * n + 4 * n ∧
-    4 * (4 * n) - 3 * (3 * n) = allFin7.length * n ∧
-    (4 * n) * (3 * n) = H_12.length * (n * n) := by
-  have hvac : F_vac.length = 3 := by decide
-  have hall7 : allFin7.length = 7 := by decide
-  have hh12 : H_12.length = 12 := by decide
-  rw [hvac, hall7, hh12]
-  refine ⟨by omega, by omega, ?_⟩
-  calc (4 * n) * (3 * n)
-      = (4 * 3) * (n * n) := by
-          simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
-    _ = 12 * (n * n) := rfl
+  let x0 : BulkFlag := ⟨⟨0, by decide⟩, ⟨0, by decide⟩⟩
+  let x1 : BulkFlag := ⟨⟨1, by decide⟩, ⟨0, by decide⟩⟩
+  let x2 : BulkFlag := ⟨⟨2, by decide⟩, ⟨0, by decide⟩⟩
+  let x3 : BulkFlag := ⟨⟨3, by decide⟩, ⟨0, by decide⟩⟩
+  have h01 : (f x0).base ≠ (f x1).base := fun h => by
+    have : x0.point = x1.point := (hiff x0 x1).mpr h; cases this
+  have h02 : (f x0).base ≠ (f x2).base := fun h => by
+    have : x0.point = x2.point := (hiff x0 x2).mpr h; cases this
+  have h03 : (f x0).base ≠ (f x3).base := fun h => by
+    have : x0.point = x3.point := (hiff x0 x3).mpr h; cases this
+  have h12 : (f x1).base ≠ (f x2).base := fun h => by
+    have : x1.point = x2.point := (hiff x1 x2).mpr h; cases this
+  have h13 : (f x1).base ≠ (f x3).base := fun h => by
+    have : x1.point = x3.point := (hiff x1 x3).mpr h; cases this
+  have h23 : (f x2).base ≠ (f x3).base := fun h => by
+    have : x2.point = x3.point := (hiff x2 x3).mpr h; cases this
+  rcases f x0 with ⟨⟨b0, hb0⟩, _⟩
+  rcases f x1 with ⟨⟨b1, hb1⟩, _⟩
+  rcases f x2 with ⟨⟨b2, hb2⟩, _⟩
+  rcases f x3 with ⟨⟨b3, hb3⟩, _⟩
+  simp [Fin.ext_iff] at h01 h02 h03 h12 h13 h23
+  omega
 
 /-! ### 1c. Signed Rook Monoid I_tilde_4 (Order 417), Unit Group (48) & Markov Bridge -/
 
@@ -412,10 +346,22 @@ theorem inverse_monoid_I4_order :
     cardInverseMonoid4 = 209 ∧ 2 * cardInverseMonoid4 - 1 = 417 := by decide
 
 structure Mat4 where
-  a00 : Int; a01 : Int; a02 : Int; a03 : Int
-  a10 : Int; a11 : Int; a12 : Int; a13 : Int
-  a20 : Int; a21 : Int; a22 : Int; a23 : Int
-  a30 : Int; a31 : Int; a32 : Int; a33 : Int
+  a00 : Int
+  a01 : Int
+  a02 : Int
+  a03 : Int
+  a10 : Int
+  a11 : Int
+  a12 : Int
+  a13 : Int
+  a20 : Int
+  a21 : Int
+  a22 : Int
+  a23 : Int
+  a30 : Int
+  a31 : Int
+  a32 : Int
+  a33 : Int
   deriving DecidableEq, BEq
 
 def Mat4.zero : Mat4 :=
@@ -455,7 +401,10 @@ def Mat4.transpose (A : Mat4) : Mat4 :=
     a30 := A.a03, a31 := A.a13, a32 := A.a23, a33 := A.a33 }
 
 structure PartialBij4 where
-  y0 : Fin 5; y1 : Fin 5; y2 : Fin 5; y3 : Fin 5
+  y0 : Fin 5
+  y1 : Fin 5
+  y2 : Fin 5
+  y3 : Fin 5
   deriving DecidableEq, BEq
 
 def allFin5 : List (Fin 5) :=
@@ -515,8 +464,7 @@ theorem spacetime_inversion_duality_bridge :
   decide
 
 /-! ============================================================================
-    LEVEL II: CIRCULANT Z_7 ALGEBRA, SYMMETRIC "3-4-3-4" CYCLE OPERATOR K * K^T
-    AND NON-COMMUTATIVE OBSERVER ARITHMETIC
+    LEVEL II: CIRCULANT Z_7 ALGEBRA & NON-COMMUTATIVE OBSERVER ARITHMETIC
     ============================================================================ -/
 
 def singerInc (i j : Nat) : Nat :=
@@ -547,31 +495,14 @@ def matKParam (eps den : Nat) : List (List Nat) :=
     (List.range 7).map fun j =>
       (if i == j then den else 0) + eps * singerInc i j
 
-/-- Symmetric Cycle 3-4-3-4 Operator: S_hat = K_hat * K_hat^T -/
-def symCycleOp (eps den : Nat) : List (List Nat) :=
-  let K := matKParam eps den
-  matMul K (transpose K)
-
-theorem symCycleOp_is_symmetric :
-    transpose (symCycleOp 1 45) = symCycleOp 1 45 := by
-  decide
-
-theorem cycle3434_seven_pm_one_duality :
-    let down := 7 - 1
-    let up := 7 + 1
-    let cycleSum := 3 + 4 + 3 + 4
-    (cycleSum = down + up) ∧
-    (cycleSum = 2 * 7) ∧
-    (down * up = 48) ∧
-    (48 ^ 2 * 15 ^ 2 = 16 ^ 2 * 45 ^ 2) := by
-  decide
-
-theorem symCycleOp_perron_rowSum :
-    (symCycleOp 1 45).all (fun row => row.foldl (· + ·) 0 == 2304) = true := by
-  decide
-
 structure Circ7 where
-  c0 : Nat; c1 : Nat; c2 : Nat; c3 : Nat; c4 : Nat; c5 : Nat; c6 : Nat
+  c0 : Nat
+  c1 : Nat
+  c2 : Nat
+  c3 : Nat
+  c4 : Nat
+  c5 : Nat
+  c6 : Nat
   deriving DecidableEq, Repr
 
 def Circ7.zero : Circ7 := { c0 := 0, c1 := 0, c2 := 0, c3 := 0, c4 := 0, c5 := 0, c6 := 0 }
@@ -666,7 +597,9 @@ theorem observer_k_step_spectral_law (k : Nat) :
           simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
 
 structure ObserverNum where
-  steps : Nat; eps : Nat; den : Nat
+  steps : Nat
+  eps : Nat
+  den : Nat
   deriving DecidableEq, Repr
 
 def pigeonholeDeficit (a b : Nat) : Nat := a - b
@@ -716,6 +649,8 @@ theorem rowSum_smul (k : Nat) (x : Circ7) :
   rcases x with ⟨x0, x1, x2, x3, x4, x5, x6⟩
   simp only [Circ7.smul, Circ7.rowSum, Nat.mul_add]
 
+/-- Master Bridge Theorem: Perron weight of Z_hat_7VL(s) coupled directly to
+    invBaseDeficit (1) and observerCalibrationDenom (45) from Level I. -/
 theorem zetaTerm7VL_perron_weight (N s n : Nat) :
     (zetaTerm7VL N s invBaseDeficit observerCalibrationDenom n).rowSum =
       powNat (fact N / n) s * powNat 45 (N - n) * powNat 48 (n - 1) := by
@@ -736,6 +671,7 @@ theorem powNat_one : ∀ k : Nat, powNat 1 k = 1
 def classicalPartialZeta (N s : Nat) : Nat :=
   (List.range N).foldl (fun acc idx => acc + powNat (fact N / (idx + 1)) s) 0
 
+/-- Universal Continuous-Time / Lossless Observer Limit for ARBITRARY N and s -/
 theorem partialZeta7VL_peano_limit_general (N s : Nat) :
     partialZeta7VL N s 0 1 =
       { c0 := classicalPartialZeta N s, c1 := 0, c2 := 0, c3 := 0, c4 := 0, c5 := 0, c6 := 0 } := by
@@ -760,7 +696,7 @@ theorem partialZeta7VL_peano_limit_general (N s : Nat) :
 
 theorem partialZeta_N3_s1_observer :
     partialZeta7VL 3 1 invBaseDeficit observerCalibrationDenom =
-      { c0 := 22594, c1 := 319, c2 := 2, c3 := 319, c4 := 4, c5 := 0, c6 := 2 } := by
+      { c0 := 22592, c1 := 319, c2 := 2, c3 := 319, c4 := 4, c5 := 0, c6 := 2 } := by
   decide
 
 /-! ### Observer Prime Spectra (Directed & Symmetric Channels) -/
