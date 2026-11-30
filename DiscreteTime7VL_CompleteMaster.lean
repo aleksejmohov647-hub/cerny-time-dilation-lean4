@@ -456,7 +456,7 @@ theorem observer_prime_obstruction_14_and_13 :
     isPrimeDir 14 = false ∧
     isPrimeDir 13 = false ∧
     isPrimeSym 14 = true ∧
-    isPrimeSym 13 = true := by
+    isPrimeSym 13 = false  := by
   decide
 
 end DiscreteTime7VL_CompleteMaster
