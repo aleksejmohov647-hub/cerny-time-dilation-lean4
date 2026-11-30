@@ -357,14 +357,13 @@ theorem partialZeta7VL_peano_limit_general (N s den : Nat) :
   | zero =>
     simp [Circ7.smul, Circ7.zero, Circ7.id]
   | succ k ih =>
-    have hpow0 : ∀ m : Nat, powCirc7 0 den m = Circ7.smul (powNat den m) Circ7.id := by
+        have hpow0 : ∀ m : Nat, powCirc7 0 den m = Circ7.smul (powNat den m) Circ7.id := by
       intro m
       induction m with
       | zero => simp [powCirc7, Circ7.smul, Circ7.id, powNat]
       | succ m ihm =>
         simp [powCirc7, ihm, stepCirc7, Circ7.smul, Circ7.id, powNat]
-        omega
-    have hden_split : ∀ m : Nat, m ≤ N →
+    have hden_split : ∀ m : Nat, m < N →
         powNat den (N - (m + 1)) * powNat den m = powNat den (N - 1) := by
       intro m hm
       have hpow_add : ∀ a b : Nat, powNat den a * powNat den b = powNat den (a + b) := by
@@ -384,10 +383,13 @@ theorem partialZeta7VL_peano_limit_general (N s den : Nat) :
       omega
     simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     rw [ih]
-    rw [hpow0 k]
-    have hk_le : k ≤ N := by omega
-    have hds := hden_split k hk_le
+    have hk_sub : k + 1 - 1 = k := by omega
+    rw [hk_sub, hpow0 k]
+    have hk_lt : k < N := by omega
+    have hds := hden_split k hk_lt
     simp only [Circ7.add, Circ7.smul, Circ7.id]
+
+    
     refine ⟨?_, by omega, by omega, by omega, by omega, by omega, by omega⟩
     calc ((List.range k).foldl
             (fun acc idx =>
