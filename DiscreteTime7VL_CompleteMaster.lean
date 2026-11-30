@@ -391,26 +391,9 @@ theorem partialZeta7VL_peano_limit_general (N s den : Nat) :
 
     
     refine ⟨?_, by omega, by omega, by omega, by omega, by omega, by omega⟩
-    calc ((List.range k).foldl
-            (fun acc idx =>
-              let n := idx + 1
-              let scaleRatio := factorial 3 / n
-              acc + powNat scaleRatio s * powNat den (N - 1)) 0) * 1 +
-          powNat (factorial 3 / (k + 1)) s * powNat den (N - (k + 1)) * (powNat den k * 1)
-        = ((List.range k).foldl
-            (fun acc idx =>
-              let n := idx + 1
-              let scaleRatio := factorial 3 / n
-              acc + powNat scaleRatio s * powNat den (N - 1)) 0) +
-          powNat (factorial 3 / (k + 1)) s * (powNat den (N - (k + 1)) * powNat den k) := by
-            simp only [Nat.mul_one, Nat.mul_assoc]
-      _ = ((List.range k).foldl
-            (fun acc idx =>
-              let n := idx + 1
-              let scaleRatio := factorial 3 / n
-              acc + powNat scaleRatio s * powNat den (N - 1)) 0 +
-          powNat (factorial 3 / (k + 1)) s * powNat den (N - 1)) * 1 := by
-            rw [hds, Nat.mul_one]
+    simp only [Nat.mul_one, Nat.mul_assoc]
+    rw [hds, Nat.mul_one]
+
 
 theorem partialZeta_N3_s1_observer :
     partialZeta7VL 3 1 invBaseDeficit observerCalibrationDenom =
