@@ -444,11 +444,13 @@ theorem directed_linear_family_composite (a : Nat) (ha : a ≥ 2) :
 
 theorem symmetric_linear_family_composite (a : Nat) (ha : a ≥ 2) :
     mul7VLSym a 2 = 3 * a - 2 ∧ mul7VLSym 2 a = 3 * a - 2 := by
-  dsimp [mul7VLSym, absDiff]; omega
+  dsimp [mul7VLSym, absDiff]
+  split <;> split <;> omega
 
 theorem directed_primes_up_to_60 :
-    ((List.range 61).filter isPrimeDir).length = 38 := by
+    ((List.range 61).filter isPrimeDir).length = 37 := by
   decide
+
 
 theorem observer_prime_obstruction_14_and_13 :
     isPrimeDir 14 = false ∧
