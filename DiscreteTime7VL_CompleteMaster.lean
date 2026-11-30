@@ -368,8 +368,8 @@ structure ScaledDualBulkFlag (n : Nat) where
 def scaledFlagLe {n : Nat} (a b : ScaledBulkFlag n) : Prop := a.point = b.point
 def scaledDualFlagLe {n : Nat} (a b : ScaledDualBulkFlag n) : Prop := a.base = b.base
 
-/-- Scaled Topological Time Obstruction in `PreOrd`:
-    For ANY scale `n >= 1`, `(4*n) x (3*n)` and `(3*n) x (4*n)` are non-isomorphic preorders. -/
+-- Scaled Topological Time Obstruction in PreOrd: for ANY scale n >= 1, (4*n) x (3*n) != (3*n) x (4*n)
+
 theorem no_order_iso_scaled_4n_3n (n : Nat) (hn : n ≥ 1) :
     ¬ ∃ (f : ScaledBulkFlag n → ScaledDualBulkFlag n),
       ∀ a b : ScaledBulkFlag n, (scaledFlagLe a b ↔ scaledDualFlagLe (f a) (f b)) := by
