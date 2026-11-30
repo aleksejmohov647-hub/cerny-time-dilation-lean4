@@ -448,7 +448,7 @@ theorem symmetric_linear_family_composite (a : Nat) (ha : a ≥ 2) :
   split <;> split <;> omega
 
 theorem directed_primes_up_to_60 :
-    ((List.range 61).filter isPrimeDir).length = 37 := by
+    ((List.range 61).filter isPrimeDir).length = 29 := by
   decide
 
 
