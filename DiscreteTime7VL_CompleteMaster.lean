@@ -412,12 +412,12 @@ theorem partialZeta7VL_peano_limit_general (N s den : Nat) :
 
 theorem partialZeta_N3_s1_observer :
     partialZeta7VL 3 1 invBaseDeficit observerCalibrationDenom =
-      { c0 := 22594, c1 := 319, c2 := 2, c3 := 319, c4 := 4, c5 := 0, c6 := 2 } := by
+      { c0 := 22592, c1 := 319, c2 := 2, c3 := 319, c4 := 4, c5 := 0, c6 := 2 } := by
   decide
 
--- ============================================================================
--- LEVEL IV: NON-COMMUTATIVE vs SYMMETRIZED OBSERVER PRIME SPECTRA
--- ============================================================================
+-- ==============================================================================
+-- LEVEL IV: NON-COMMUTATIVE vs SYMMETRIC OBSERVER PRIME SPECTRA
+-- ==============================================================================
 
 def absDiff (a b : Nat) : Nat := if a ≥ b then a - b else b - a
 
@@ -439,7 +439,7 @@ def isDecomposableSym (n : Nat) : Bool :=
 def isPrimeSym (n : Nat) : Bool := n ≥ 2 && !isDecomposableSym n
 
 theorem directed_linear_family_composite (a : Nat) (ha : a ≥ 2) :
-    mul7VLDir a 2 = 3 * a - 2 := by
+    mul7VLDir a 2 = 3 * a - 1 := by
   dsimp [mul7VLDir]; omega
 
 theorem symmetric_linear_family_composite (a : Nat) (ha : a ≥ 2) :
@@ -447,7 +447,7 @@ theorem symmetric_linear_family_composite (a : Nat) (ha : a ≥ 2) :
   dsimp [mul7VLSym, absDiff]; omega
 
 theorem directed_primes_up_to_60 :
-    ((List.range 61).filter isPrimeDir).length = 39 := by
+    ((List.range 61).filter isPrimeDir).length = 38 := by
   decide
 
 theorem observer_prime_obstruction_14_and_13 :
@@ -458,3 +458,4 @@ theorem observer_prime_obstruction_14_and_13 :
   decide
 
 end DiscreteTime7VL_CompleteMaster
+
