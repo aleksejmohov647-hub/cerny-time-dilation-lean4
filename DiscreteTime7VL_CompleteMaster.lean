@@ -547,7 +547,8 @@ def matKParam (eps den : Nat) : List (List Nat) :=
     (List.range 7).map fun j =>
       (if i == j then den else 0) + eps * singerInc i j
 
-/-- Symmetric Cycle 3-4-3-4 Operator: S_hat = K_hat * K_hat^T -/
+-- Symmetric Cycle 3-4-3-4 Operator: S_hat = K_hat * K_hat^T
+
 def symCycleOp (eps den : Nat) : List (List Nat) :=
   let K := matKParam eps den
   matMul K (transpose K)
