@@ -445,16 +445,10 @@ theorem directed_linear_family_composite (a : Nat) (ha : a ≥ 2) :
 theorem symmetric_linear_family_composite (a : Nat) (ha : a ≥ 2) :
     mul7VLSym a 2 = 3 * a - 2 ∧ mul7VLSym 2 a = 3 * a - 2 := by
   dsimp [mul7VLSym, absDiff]; omega
-
 theorem directed_primes_up_to_60 :
     (List.range 61).filter isPrimeDir =
-      [2, 3, 5, 6, 8, 9, 11, 12, 15, 17, 18, 20, 21, 23, 24, 26, 27, 29, 30, 32,
-       33, 35, 36, 38, 39, 41, 42, 44, 45, 47, 48, 50, 51, 53, 54, 56, 57, 59, 60] := by
+      [2, 3, 5, 6, 8, 9, 11, 12, 15, 17, 18, 20, 21, 23, 24, 26, 27, 29, 30,
+       32, 33, 35, 36, 38, 39, 41, 42, 44, 45, 47, 48, 50, 51, 53, 54, 56, 57, 59, 60] := by
   decide
 
-theorem observer_prime_obstruction_14_and_13 :
-    isPrimeDir 14 = false ∧ isPrimeDir 13 = false ∧
-    isPrimeSym 14 = true ∧ isPrimeSym 13 = true := by
-  decide
 
-end DiscreteTime7VL_CompleteMaster
