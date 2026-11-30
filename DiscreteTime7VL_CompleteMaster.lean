@@ -357,7 +357,7 @@ theorem partialZeta7VL_peano_limit_general (N s den : Nat) :
   | zero =>
     simp [Circ7.smul, Circ7.zero, Circ7.id]
   | succ k ih =>
-        have hpow0 : ∀ m : Nat, powCirc7 0 den m = Circ7.smul (powNat den m) Circ7.id := by
+    have hpow0 : ∀ m : Nat, powCirc7 0 den m = Circ7.smul (powNat den m) Circ7.id := by
       intro m
       induction m with
       | zero => simp [powCirc7, Circ7.smul, Circ7.id, powNat]
