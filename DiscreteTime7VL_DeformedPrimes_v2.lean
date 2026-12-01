@@ -69,13 +69,14 @@ theorem defMul_strictly_increasing {a b : Nat} (ha : a ≥ 2) (hb : b ≥ 2) :
     exact hm
   omega
 
-/-! ### 2. Теорема о бесконечности ⊙_2-атомов (универсальный сдвиг p + 4) -/
+/-! ### 2. Теорема о бесконечности ⊙_2-атомов (универсальный сдвиг p + 4 для p ≥ 7) -/
 
 /-- Теорема 1 (Бесконечное семейство ⊙_2-атомов вида p + 4):
-    Для ЛЮБОГО стандартного простого числа p ≥ 5 число m = p + 4 является
-    неразложимым ⊙_2-атомом (не представимо в виде a ⊙_2 b ни при каких a, b ≥ 2).
+    Для ЛЮБОГО стандартного простого числа p ≥ 7 число m = p + 4 является
+    неразложимым ⊙_2-атомом (при p = 5 имеем 5 + 4 = 9 = 3 ⊙_2 3, поэтому
+    точная граница начинается именно с p ≥ 7).
     Поскольку простых чисел бесконечно много, множество ⊙_2-атомов бесконечно. -/
-theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p ≥ 5) :
+theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp7 : p ≥ 7) :
     IsDeformedAtom (p + 4) := by
   refine ⟨by omega, ?_⟩
   suffices hge : ∀ a b : Nat, a ≥ 2 → b ≥ 2 → a ≥ b → defMul a b ≠ p + 4 by
@@ -92,51 +93,82 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p �
   have hp_prod : u * (v + 4) = p := by omega
   have h_dvd : u ∣ p := ⟨v + 4, hp_prod.symm⟩
   rcases hp.2 u h_dvd with hu1 | hup
-  · subst hu1
-    rw [Nat.one_mul] at hp_prod
+  · rw [hu1, Nat.one_mul] at hp_prod
+    rw [hu1] at huv
     omega
-  · subst hup
-    have hu_pos : 0 < u := by omega
+  · rw [hup] at hp_prod
+    have hp_pos : 0 < p := by omega
     have h4_lt : 1 < v + 4 := by omega
-    have h_lt : u * 1 < u * (v + 4) := Nat.mul_lt_mul_of_pos_left h4_lt hu_pos
+    have h_lt : p * 1 < p * (v + 4) := Nat.mul_lt_mul_of_pos_left h4_lt hp_pos
     rw [Nat.mul_one, hp_prod] at h_lt
-    exact Nat.lt_irrefl u h_lt
+    exact Nat.lt_irrefl p h_lt
 
-/-! ### 3. Порог обрушения единственности (16), «простое Гротендика» (57) и 50 атомов -/
+/-! ### 3. Вычислимый критерий атомарности и его математическая корректность -/
 
-/-- Прямая вычислимая проверка атомарности через алгебраическое тождество
-    u * (v + 4) = m - 4 для 0 ≤ v ≤ u ≤ (m - 4) / 4 -/
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
   else if m < 4 then true
   else
     let target := m - 4
-    let maxU := target / 4
-    let rec loopU (u : Nat) : Bool :=
-      match u with
-      | 0 => true
-      | u' + 1 =>
-        let currU := u' + 1
-        let rec loopV (v : Nat) : Bool :=
-          match v with
-          | 0 => if currU * 4 == target then false else loopU u'
-          | v' + 1 =>
-            if currU * (v' + 5) == target then false
-            else loopV v'
-        loopV currU
-    loopU maxU
+    let us := List.range (target / 4 + 1)
+    !(us.any fun u =>
+        u ≥ 1 && (List.range (u + 1)).any fun v => u * (v + 4) == target)
 
-/-- Теорема 2 (Сертификат порога 16, неразложимости 57 и 50 атомов на [0..100]):
+/-- Теорема-мост (Корректность вычислимого критерия):
+    Если `isAtomBool m = true`, то `m` строго удовлетворяет математическому
+    определению `IsDeformedAtom m` для ВСЕХ a, b ≥ 2. -/
+theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m := by
+  have hm2 : m ≥ 2 := by
+    dsimp [isAtomBool] at h
+    split at h
+    · contradiction
+    · omega
+  refine ⟨hm2, ?_⟩
+  suffices hge : ∀ a b : Nat, a ≥ 2 → b ≥ 2 → a ≥ b → defMul a b ≠ m by
+    intro a b ha hb
+    by_cases hab : a ≥ b
+    · exact hge a b ha hb hab
+    · rw [defMul_comm]
+      exact hge b a hb ha (Nat.le_of_not_ge hab)
+  intro a b ha hb hab h_eq
+  obtain ⟨u, rfl⟩ : ∃ u, a = u + 2 := ⟨a - 2, by omega⟩
+  obtain ⟨v, rfl⟩ : ∃ v, b = v + 2 := ⟨b - 2, by omega⟩
+  have huv : u ≥ v := by omega
+  rw [defMul_shifted_ge huv] at h_eq
+  dsimp [isAtomBool] at h
+  split at h
+  · contradiction
+  · split at h
+    · omega
+    · simp only [Bool.not_eq_true', List.any_eq_false, List.mem_range,
+                 Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, not_and] at h
+      have hu_ge1 : u ≥ 1 := by
+        by_cases hu0 : u = 0
+        · subst hu0
+          simp at h_eq
+          omega
+        · omega
+      have h_prod : u * (v + 4) = m - 4 := by omega
+      have hu_lt : u < (m - 4) / 4 + 1 := by
+        have h4u : 4 * u ≤ m - 4 := by
+          have hm_le : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u (by omega)
+          rw [Nat.mul_comm u 4] at hm_le
+          omega
+        have hdiv : u ≤ (m - 4) / 4 := Nat.le_div_iff_mul_le (by decide) |>.mpr h4u
+        omega
+      exact h u hu_lt hu_ge1 v (by omega) h_prod
+
+/-- Теорема 2 (Сертификат порога 16, «простого Гротендика» 57 и 50 атомов на [0..100]):
     1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
-    2. Число 57 (составное 3 * 19 в N) является ⊙_2-атомом.
+    2. Число 57 (составное 3 * 19 в N) является строгим ⊙_2-атомом (`IsDeformedAtom 57`).
     3. На отрезке [0..100] существует ровно 50 неразложимых ⊙_2-атомов. -/
 theorem deformed_primes_certificate_up_to_100 :
     (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
-    isAtomBool 57 = true ∧
+    IsDeformedAtom 57 ∧
     (isAtomBool 11 = true ∧ isAtomBool 15 = true ∧ isAtomBool 17 = true ∧
      isAtomBool 21 = true ∧ isAtomBool 23 = true ∧ isAtomBool 27 = true ∧
      isAtomBool 33 = true ∧ isAtomBool 35 = true) ∧
     ((List.range 101).filter isAtomBool).length = 50 := by
-  decide
+  refine ⟨by decide, isAtomBool_sound (by decide), by decide, by decide⟩
 
 end DiscreteTime7VL_DeformedPrimes_v2
