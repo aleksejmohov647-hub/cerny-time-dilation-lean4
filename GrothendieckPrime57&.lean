@@ -1,4 +1,5 @@
 /-!
+  GrothendieckPrime57&.lean
   7VL: Формальная верификация «Простого числа Гротендика» (57),
   порога неединственности факторизации (n = 16) и критерия сдвинутых делителей
   в симметричной деформированной магме (ℕ, ⊙_eps) при кванте трения eps = !3 = 2.
@@ -98,8 +99,7 @@ theorem grothendieck_57_neighborhood_check :
 
 theorem observer_atoms_up_to_60 :
     List.filter (isPrimeSym sub3) (List.range 61) =
-      [2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 21, 22, 23,
-       25, 27, 29, 30, 31, 33, 35, 37, 41, 42, 43, 45, 47, 55, 57] := by
+      [2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 21, 22, 23, 25, 27, 29, 30, 31, 33, 35, 37, 41, 42, 43, 45, 47, 55, 57] := by
   decide
 
 /-! ### 7. Порог нарушения Основной теоремы арифметики (n = 16) при eps = !3 = 2 -/
@@ -140,27 +140,17 @@ theorem mulSym_sub3_shifted_divisor_identity (a b : Nat) (hb : b ≥ 2) (hab : a
     unfold mulSym sub3
     rw [habs]
   rw [hmul]
-  obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_trans hb hab)
-  obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le hb
-  have hsub1 : (2 + w + u) - (2 + w) = u := by omega
-  have hsub2 : (2 + w + u) - 2 = w + u := by omega
+  obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hb
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
+  have hsub1 : (2 + u + d) - (2 + u) = d := by omega
+  have hsub2 : (2 + u + d) - 2 = u + d := by omega
   rw [hsub1, hsub2]
-  have h1 : (2 + w + u) * (2 + w) + 2 * u =
-      (w + u) * (2 + w + 2) + 4 := by
-    calc (2 + w + u) * (2 + w) + 2 * u
-        = ((w + u) + 2) * (2 + w) + 2 * u := by
-            have : 2 + w + u = (w + u) + 2 := by omega
-            rw [this]
-      _ = (w + u) * (2 + w) + 2 * (2 + w) + 2 * u := by rw [Nat.add_mul]
-      _ = (w + u) * (2 + w) + (2 * w + 2 * u) + 4 := by omega
-      _ = (w + u) * (2 + w) + (w + u) * 2 + 4 := by
-            have : 2 * w + 2 * u = (w + u) * 2 := by omega
-            rw [this]
-      _ = (w + u) * (2 + w + 2) + 4 := by rw [← Nat.mul_add]
+  simp only [Nat.add_mul, Nat.mul_add]
   omega
 
 /-- Число симметричных атомов наблюдателя (eps = 2) на отрезке [0..100]
     равно 48 (совпадает с |U(I_tilde_4)| = (7 - 1)(7 + 1) = 48). -/
+set_option maxRecDepth 2000000 in
 theorem observer_atoms_count_up_to_100 :
     ((List.range 101).filter (isPrimeSym sub3)).length = 48 := by
   decide
