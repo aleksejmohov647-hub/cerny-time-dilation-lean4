@@ -29,24 +29,14 @@ def IsDeformedAtom (m : Nat) : Prop :=
 /-- Коммутативность операции ⊙_2 -/
 theorem defMul_comm (a b : Nat) : defMul a b = defMul b a := by
   dsimp [defMul]
-  by_cases hab : a ≥ b
-  · by_cases hba : b ≥ a
-    · have heq : a = b := Nat.le_antisymm hba hab
-      subst heq
-      rfl
-    · rw [ite_eq_left.mpr hab, ite_eq_right.mpr hba, Nat.mul_comm a b]
-  · have hba : b ≥ a := Nat.le_of_not_ge hab
-    rw [ite_eq_right.mpr hab, ite_eq_left.mpr hba, Nat.mul_comm a b]
+  rw [Nat.mul_comm a b]
+  split <;> split <;> omega
 
 /-- Базовое алгебраическое тождество для a ≥ b ≥ 2:
     (u + 2) ⊙_2 (v + 2) = u * (v + 4) + 4, где u = a - 2, v = b - 2 -/
 theorem defMul_shifted_ge {u v : Nat} (huv : u ≥ v) :
     defMul (u + 2) (v + 2) = u * (v + 4) + 4 := by
   dsimp [defMul]
-  have hge : u + 2 ≥ v + 2 := by omega
-  rw [ite_eq_left.mpr hge]
-  have hsub : (u + 2) - (v + 2) = u - v := by omega
-  rw [hsub]
   have hmul : (u + 2) * (v + 2) = u * v + 2 * u + 2 * v + 4 := by
     simp only [Nat.add_mul, Nat.mul_add]
     omega
@@ -54,7 +44,7 @@ theorem defMul_shifted_ge {u v : Nat} (huv : u ≥ v) :
     simp only [Nat.mul_add]
     rw [Nat.mul_comm u 4]
   rw [hmul, hrhs]
-  omega
+  split <;> omega
 
 /-- Строгая монотонность ⊙_2: для любых a, b ≥ 2 произведение строго больше
     каждого из сомножителей (гарантия обрыва любых цепей разложения). -/
@@ -103,28 +93,36 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p �
   have h_dvd : u ∣ p := ⟨v + 4, hp_prod.symm⟩
   rcases hp.2 u h_dvd with hu1 | hup
   · subst hu1
-    simp at hp_prod
+    rw [Nat.one_mul] at hp_prod
     omega
-  · rw [hup] at hp_prod
-    have hp_pos : 0 < p := by omega
+  · subst hup
+    have hu_pos : 0 < u := by omega
     have h4_lt : 1 < v + 4 := by omega
-    have h_lt : p * 1 < p * (v + 4) := Nat.mul_lt_mul_of_pos_left h4_lt hp_pos
+    have h_lt : u * 1 < u * (v + 4) := Nat.mul_lt_mul_of_pos_left h4_lt hu_pos
     rw [Nat.mul_one, hp_prod] at h_lt
-    exact Nat.lt_irrefl p h_lt
+    exact Nat.lt_irrefl u h_lt
 
 /-! ### 3. Порог обрушения единственности (16), «простое Гротендика» (57) и 50 атомов -/
 
-def hasFactorAux (m : Nat) : Nat → Nat → Bool
-  | 0, _ => false
-  | a + 1, b =>
+def checkB (m a : Nat) : Nat → Bool
+  | 0 => false
+  | b + 1 =>
+    if b + 1 < 2 then false
+    else if defMul a (b + 1) == m then true
+    else checkB m a b
+
+def checkA (m limitB : Nat) : Nat → Bool
+  | 0 => false
+  | a + 1 =>
     if a + 1 < 2 then false
-    else if b < 2 then hasFactorAux m a (m / 2 + 1)
-    else if defMul (a + 1) b == m then true
-    else hasFactorAux m (a + 1) (b - 1)
+    else if checkB m (a + 1) limitB then true
+    else checkA m limitB a
 
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
-  else !(hasFactorAux m (m / 2 + 1) (m / 2 + 1))
+  else
+    let lim := m / 2 + 1
+    !(checkA m lim lim)
 
 /-- Теорема 2 (Сертификат порога 16, неразложимости 57 и 50 атомов на [0..100]):
     1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
