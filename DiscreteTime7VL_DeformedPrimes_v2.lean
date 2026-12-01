@@ -34,9 +34,9 @@ theorem defMul_comm (a b : Nat) : defMul a b = defMul b a := by
     · have heq : a = b := Nat.le_antisymm hba hab
       subst heq
       rfl
-    · simp [hab, hba]
+    · rw [if_pos hab, if_neg hba, Nat.mul_comm a b]
   · have hba : b ≥ a := Nat.le_of_not_ge hab
-    simp [hab, hba]
+    rw [if_neg hab, if_pos hba, Nat.mul_comm a b]
 
 /-- Базовое алгебраическое тождество для a ≥ b ≥ 2:
     (u + 2) ⊙_2 (v + 2) = u * (v + 4) + 4, где u = a - 2, v = b - 2 -/
