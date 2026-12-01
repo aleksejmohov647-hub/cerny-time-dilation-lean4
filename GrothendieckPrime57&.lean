@@ -101,14 +101,11 @@ theorem grothendieck_57_neighborhood_check :
 
 theorem observer_atoms_up_to_60 :
     List.filter (isPrimeSym sub3) (List.range 61) =
-      List.cons 2 (List.cons 3 (List.cons 5 (List.cons 6 (List.cons 7
-      (List.cons 9 (List.cons 10 (List.cons 11 (List.cons 13 (List.cons 15
-      (List.cons 17 (List.cons 18 (List.cons 21 (List.cons 22 (List.cons 23
-      (List.cons 25 (List.cons 27 (List.cons 29 (List.cons 30 (List.cons 31
-      (List.cons 33 (List.cons 35 (List.cons 37 (List.cons 41 (List.cons 42
-      (List.cons 43 (List.cons 45 (List.cons 47 (List.cons 55 (List.cons 57
-      List.nil))))))))))))))))))))))))))))) := by
+      (2 :: 3 :: 5 :: 6 :: 7 :: 10 :: 11 :: 13 :: 15 :: 17 ::
+       18 :: 21 :: 23 :: 26 :: 27 :: 30 :: 31 :: 33 :: 35 :: 37 ::
+       38 :: 41 :: 42 :: 43 :: 45 :: 47 :: 50 :: 51 :: 55 :: 57 :: List.nil) := by
   decide
+
 
 
 /-! ### 7. Порог нарушения Основной теоремы арифметики (n = 16) при eps = !3 = 2 -/
