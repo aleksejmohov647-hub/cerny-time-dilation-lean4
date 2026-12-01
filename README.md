@@ -144,3 +144,35 @@ lean DiscreteTime7VL_ScaledInversion_Addon.lean
 ```
 
 A zero exit code confirms complete kernel verification with zero `sorry` and zero custom axioms.
+## Deformed Multiplication & The "Grothendieck Prime" (57)
+
+### Overview
+In standard school arithmetic, prime numbers (2, 3, 5, 7, 19, ...) are the indivisible building blocks of all integers, and every number can be factored into primes in only one way. For instance, 57 = 3 × 19 is composite, while 19 is prime.
+
+In this module, we explore what happens when multiplication includes a penalty proportional to the difference between the two numbers being multiplied:
+
+    a ⊙ b = a × b + 2 × |a − b|   (for a, b ≥ 2)
+
+Using Lean 4 (standalone Init, zero external dependencies, zero sorry), we formally proved three core properties of this modified arithmetic:
+
+1. Primes and Composites Trade Places (`grothendieck_57_becomes_prime`):
+   Under the new rule, the classical prime 19 becomes composite (5 ⊙ 3 = 5 × 3 + 2 × |5 − 3| = 19). Conversely, 57 — famously misnamed as a prime number by Alexander Grothendieck in a well-known mathematical anecdote — cannot be formed from any smaller numbers and becomes genuinely indivisible.
+
+2. Unique Factorization Breaks Down at 16 (`minimal_nonunique_factorization_at_16`):
+   Every integer from 2 to 15 still breaks down into indivisible building blocks in a unique way. Starting at 16, however, a number can be built in two completely different ways:
+   - A short 2-part factorization: 16 = 2 ⊙ 5
+   - A long 4-part factorization: 16 = (2 ⊙ 2) ⊙ (2 ⊙ 2)
+
+3. An Exact Universal Law (`mulSym_sub3_shifted_divisor_identity`):
+   This behavior is governed by an exact algebraic identity valid for all integers a ≥ b ≥ 2:
+
+       (a ⊙ b) − 4 = (a − 2) × (b + 2)
+
+   This formula links the modified multiplication directly to standard multiplication shifted by 4, allowing us to predict indivisible numbers without brute-force search (for example, there are exactly 48 such indivisible numbers from 0 to 100).
+
+### Repository Modules (Machine-Verified in Lean 4)
+* `GrothendieckPrime57.lean` — Formal verification of 57 as an indivisible number, the unique-factorization threshold at n = 16, and the universal (a − 2) × (b + 2) = n − 4 reduction law.
+* `DiscreteTime7VL_UnifiedCore_Hardened.lean` — Core combinatorial proofs, saturation root n = 3 (!3 = 2), and preorder non-isomorphism (4 × 3 ≇ 3 × 4).
+* `DiscreteTime7VL_ScaledInversion_Addon.lean` — Scaled order-isomorphism obstruction (4n × 3n ≇ 3n × 4n) and loop invariants.
+* `DiscreteTime7VL_Cycle3434.lean` — Symmetric cycle calibration and operator symmetry proofs.
+* `DiscreteTime7VL_CompleteMaster.lean` — Full end-to-end verification artifact covering all structural levels.
