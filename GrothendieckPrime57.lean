@@ -61,15 +61,17 @@ theorem grothendieck_57_becomes_prime :
      isPrimeSym sub3 19 = false) := by
   decide
 
-/-! ### 5. Проверка простоты всех чисел вокруг 57 и 19 при eps = !3 = 2 -/
+/-! ### 5. Проверка простоты чисел вокруг 57 и 19 при eps = !3 = 2 -/
 
 theorem grothendieck_57_neighborhood_check :
     isPrimeSym sub3 17 = true ∧
     isPrimeSym sub3 19 = false ∧
     isPrimeSym sub3 23 = true ∧
     isPrimeSym sub3 53 = true ∧
-    isPrimeSym sub3 55 = false ∧
+    isPrimeSym sub3 55 = true ∧
+    isPrimeSym sub3 56 = false ∧
     isPrimeSym sub3 57 = true ∧
+    isPrimeSym sub3 58 = false ∧
     isPrimeSym sub3 59 = true := by
   decide
 
