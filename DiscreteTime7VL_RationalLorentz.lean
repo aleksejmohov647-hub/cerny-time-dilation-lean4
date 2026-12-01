@@ -236,11 +236,22 @@ theorem rationalBoost_strictly_subluminal (k : Int) :
     15 * ((32 * k) * (32 * k)) < 16 * (lorentzGammaNum k * lorentzGammaNum k) := by
   dsimp [lorentzGammaNum]
   have hid := hyperbolic_param_identity_16 k
-  have hD2 : 0 ≤ (16 * (k * k) - 15) * (16 * (k * k) - 15) :=
-    int_sq_nonneg (16 * (k * k) - 15)
-  have h16D2 : 0 ≤ 16 * ((16 * (k * k) - 15) * (16 * (k * k) - 15)) :=
-    Int.mul_nonneg (by decide) hD2
+  have hk2 : 0 ≤ k * k := int_sq_nonneg k
+  have hDne : 16 * (k * k) - 15 ≠ 0 := by omega
+  have hD2pos : 1 ≤ (16 * (k * k) - 15) * (16 * (k * k) - 15) := by
+    rcases Int.le_total 0 (16 * (k * k) - 15) with hp | hn
+    · exact int_sq_le_sq (by omega) (by omega)
+    · have hneg : 1 ≤ -(16 * (k * k) - 15) := by omega
+      have hsq : 1 ≤ (-(16 * (k * k) - 15)) * (-(16 * (k * k) - 15)) :=
+        int_sq_le_sq (by omega) hneg
+      rw [Int.neg_mul_neg] at hsq
+      exact hsq
+  have h16D2 : 16 ≤ 16 * ((16 * (k * k) - 15) * (16 * (k * k) - 15)) := by
+    have : (16 : Int) * 1 ≤ 16 * ((16 * (k * k) - 15) * (16 * (k * k) - 15)) :=
+      Int.mul_le_mul_of_nonneg_left hD2pos (by decide)
+    omega
   omega
+
 
 
 /-- Теорема 4 (Плотность малых скоростей и предел Галилея):
