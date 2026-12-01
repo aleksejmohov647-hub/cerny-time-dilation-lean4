@@ -103,14 +103,6 @@ private theorem sq_lin_neg_add (a b t x : Int) :
   rw [hcomm1]
   omega
 
-private theorem int_sq_nonneg (t : Int) : 0 ≤ t * t := by
-  rcases Int.le_total 0 t with hpos | hneg
-  · exact Int.mul_nonneg hpos hpos
-  · have h1 : 0 ≤ -t := by omega
-    have h2 : 0 ≤ (-t) * (-t) := Int.mul_nonneg h1 h1
-    rw [Int.neg_mul_neg] at h2
-    exact h2
-
 private theorem int_sq_le_sq {a b : Int} (ha : 0 ≤ a) (hab : a ≤ b) : a * a ≤ b * b := by
   have hb : 0 ≤ b := Int.le_trans ha hab
   exact Int.mul_le_mul hab hab ha hb
@@ -183,7 +175,7 @@ theorem boostX_preserves_causal_future (t x : Int) (ht : t > 0) (hcausal : 16 * 
       have hsq : (31 * t) * (31 * t) ≤ (30 * x) * (30 * x) :=
         int_sq_le_sq (by omega) h31
       rw [mul4_rearr1 31 31 t t, mul4_rearr1 30 30 x x] at hsq
-      have ht2 : 0 ≤ t * t := int_sq_nonneg t
+      have ht2 : 1 * 1 ≤ t * t := int_sq_le_sq (by omega) (by omega)
       omega
 
 end DiscreteTime7VL_LorentzBoost
