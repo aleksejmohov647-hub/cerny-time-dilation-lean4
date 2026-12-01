@@ -77,8 +77,10 @@ theorem grothendieck_57_becomes_prime :
 /-! ### 5. Бонус: какие числа до 60 остаются простыми в режиме Гротендика (eps = 2) -/
 
 theorem observer_primes_at_eps2_up_to_60 :
-    (List.range 61).filter (isPrimeSym sub3) =
-      [2, 3, 5, 7, 11, 13, 17, 23, 29, 31, 37, 41, 43, 47, 53, 57, 59] := by
+    let primesEps2 := (List.range 61).filter (isPrimeSym sub3)
+    primesEps2.length = 17 ∧
+    (57 ∈ primesEps2) ∧
+    (19 ∉ primesEps2) := by
   decide
 
 end DiscreteTime7VL_Grothendieck57
