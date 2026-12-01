@@ -1,3 +1,5 @@
+set_option maxRecDepth 2000000
+
 /-!
   GrothendieckPrime57&.lean
   7VL: Формальная верификация «Простого числа Гротендика» (57),
@@ -95,11 +97,12 @@ theorem grothendieck_57_neighborhood_check :
     isPrimeSym sub3 59 = false := by
   decide
 
-/-! ### 6. Полный спектр симметричных атомов наблюдателя на отрезке [0..60] при eps = 2 -/
+/-! ### 6. Полный спектр симметричных атомов наблюдателя на отрезке 0..60 при eps = 2 -/
 
 theorem observer_atoms_up_to_60 :
     List.filter (isPrimeSym sub3) (List.range 61) =
-      [2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 21, 22, 23, 25, 27, 29, 30, 31, 33, 35, 37, 41, 42, 43, 45, 47, 55, 57] := by
+      [2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 21, 22, 23,
+       25, 27, 29, 30, 31, 33, 35, 37, 41, 42, 43, 45, 47, 55, 57] := by
   decide
 
 /-! ### 7. Порог нарушения Основной теоремы арифметики (n = 16) при eps = !3 = 2 -/
@@ -148,9 +151,8 @@ theorem mulSym_sub3_shifted_divisor_identity (a b : Nat) (hb : b ≥ 2) (hab : a
   simp only [Nat.add_mul, Nat.mul_add]
   omega
 
-/-- Число симметричных атомов наблюдателя (eps = 2) на отрезке [0..100]
+/-- Число симметричных атомов наблюдателя (eps = 2) на отрезке 0..100
     равно 48 (совпадает с |U(I_tilde_4)| = (7 - 1)(7 + 1) = 48). -/
-set_option maxRecDepth 2000000 in
 theorem observer_atoms_count_up_to_100 :
     ((List.range 101).filter (isPrimeSym sub3)).length = 48 := by
   decide
