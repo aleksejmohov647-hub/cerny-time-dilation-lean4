@@ -52,6 +52,7 @@ theorem defMul_shifted_ge {u v : Nat} (huv : u ≥ v) :
     omega
   have hrhs : u * (v + 4) = u * v + 4 * u := by
     simp only [Nat.mul_add]
+    rw [Nat.mul_comm u 4]
   rw [hmul, hrhs]
   omega
 
@@ -74,7 +75,8 @@ theorem defMul_strictly_increasing {a b : Nat} (ha : a ≥ 2) (hb : b ≥ 2) :
   have huv_prod : u * (v + 4) ≥ 4 * u := by
     have h4 : v + 4 ≥ 4 := by omega
     have hm : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u h4
-    omega
+    rw [Nat.mul_comm u 4] at hm
+    exact hm
   omega
 
 /-! ### 2. Теорема о бесконечности ⊙_2-атомов (универсальный сдвиг p + 4) -/
@@ -98,12 +100,6 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p �
   have huv : u ≥ v := by omega
   rw [defMul_shifted_ge huv] at h_eq
   have hp_prod : u * (v + 4) = p := by omega
-  have hu_ge1 : u ≥ 1 := by
-    by_cases hu0 : u = 0
-    · subst hu0
-      simp at hp_prod
-      omega
-    · omega
   have hv4_ge4 : v + 4 ≥ 4 := by omega
   have h_dvd : u ∣ p := ⟨v + 4, hp_prod.symm⟩
   rcases hp.2 u h_dvd with hu1 | hup
@@ -112,9 +108,10 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p �
     omega
   · rw [hup] at hp_prod
     have h_gt : p * 4 ≤ p * (v + 4) := Nat.mul_le_mul_left p hv4_ge4
+    rw [hp_prod, Nat.mul_comm p 4] at h_gt
     omega
 
-/-! ### 3. Порог обрушения единственности (16), «простое Гротендика» (57) и 48 атомов -/
+/-! ### 3. Порог обрушения единственности (16), «простое Гротендика» (57) и 50 атомов -/
 
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
@@ -123,18 +120,18 @@ def isAtomBool (m : Nat) : Bool :=
     !(rangeM.any fun a =>
         a ≥ 2 && rangeM.any fun b => b ≥ 2 && defMul a b == m)
 
-/-- Теорема 2 (Сертификат порога 16, неразложимости 57 и 48 атомов на [0..100]):
-    1. На m = 16 единственность разложения ломается: 2 ⊙_2 6 = 16 и 4 ⊙_2 4 = 16.
+/-- Теорема 2 (Сертификат порога 16, неразложимости 57 и 50 атомов на [0..100]):
+    1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
     2. Число 57 (составное 3 * 19 в N) является ⊙_2-атомом.
-    3. На отрезке [0..100] существует ровно 48 неразложимых ⊙_2-атомов
-       (совпадает с порядком группы единиц |U(Ĩ_4)| = |2O| = 48). -/
+    3. На отрезке [0..100] существует ровно 50 неразложимых ⊙_2-атомов
+       (из 99 чисел [2..100] ровно 49 разложимы и 50 неразложимы). -/
 theorem deformed_primes_certificate_up_to_100 :
-    (defMul 2 6 = 16 ∧ defMul 4 4 = 16) ∧
+    (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
     isAtomBool 57 = true ∧
     (isAtomBool 11 = true ∧ isAtomBool 15 = true ∧ isAtomBool 17 = true ∧
      isAtomBool 21 = true ∧ isAtomBool 23 = true ∧ isAtomBool 27 = true ∧
      isAtomBool 33 = true ∧ isAtomBool 35 = true) ∧
-    ((List.range 101).filter isAtomBool).length = 48 := by
+    ((List.range 101).filter isAtomBool).length = 50 := by
   decide
 
 end DiscreteTime7VL_DeformedPrimes_v2
