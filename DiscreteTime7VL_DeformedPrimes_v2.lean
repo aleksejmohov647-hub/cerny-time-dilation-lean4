@@ -34,9 +34,9 @@ theorem defMul_comm (a b : Nat) : defMul a b = defMul b a := by
     · have heq : a = b := Nat.le_antisymm hba hab
       subst heq
       rfl
-    · rw [if_pos hab, if_neg hba, Nat.mul_comm a b]
+    · rw [ite_eq_left.mpr hab, ite_eq_right.mpr hba, Nat.mul_comm a b]
   · have hba : b ≥ a := Nat.le_of_not_ge hab
-    rw [if_neg hab, if_pos hba, Nat.mul_comm a b]
+    rw [ite_eq_right.mpr hab, ite_eq_left.mpr hba, Nat.mul_comm a b]
 
 /-- Базовое алгебраическое тождество для a ≥ b ≥ 2:
     (u + 2) ⊙_2 (v + 2) = u * (v + 4) + 4, где u = a - 2, v = b - 2 -/
@@ -44,7 +44,7 @@ theorem defMul_shifted_ge {u v : Nat} (huv : u ≥ v) :
     defMul (u + 2) (v + 2) = u * (v + 4) + 4 := by
   dsimp [defMul]
   have hge : u + 2 ≥ v + 2 := by omega
-  rw [if_pos hge]
+  rw [ite_eq_left.mpr hge]
   have hsub : (u + 2) - (v + 2) = u - v := by omega
   rw [hsub]
   have hmul : (u + 2) * (v + 2) = u * v + 2 * u + 2 * v + 4 := by
@@ -100,31 +100,36 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp5 : p �
   have huv : u ≥ v := by omega
   rw [defMul_shifted_ge huv] at h_eq
   have hp_prod : u * (v + 4) = p := by omega
-  have hv4_ge4 : v + 4 ≥ 4 := by omega
   have h_dvd : u ∣ p := ⟨v + 4, hp_prod.symm⟩
   rcases hp.2 u h_dvd with hu1 | hup
   · subst hu1
     simp at hp_prod
     omega
   · rw [hup] at hp_prod
-    have h_gt : p * 4 ≤ p * (v + 4) := Nat.mul_le_mul_left p hv4_ge4
-    rw [hp_prod, Nat.mul_comm p 4] at h_gt
-    omega
+    have hp_pos : 0 < p := by omega
+    have h4_lt : 1 < v + 4 := by omega
+    have h_lt : p * 1 < p * (v + 4) := Nat.mul_lt_mul_of_pos_left h4_lt hp_pos
+    rw [Nat.mul_one, hp_prod] at h_lt
+    exact Nat.lt_irrefl p h_lt
 
 /-! ### 3. Порог обрушения единственности (16), «простое Гротендика» (57) и 50 атомов -/
 
+def hasFactorAux (m : Nat) : Nat → Nat → Bool
+  | 0, _ => false
+  | a + 1, b =>
+    if a + 1 < 2 then false
+    else if b < 2 then hasFactorAux m a (m / 2 + 1)
+    else if defMul (a + 1) b == m then true
+    else hasFactorAux m (a + 1) (b - 1)
+
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
-  else
-    let rangeM := List.range (m + 1)
-    !(rangeM.any fun a =>
-        a ≥ 2 && rangeM.any fun b => b ≥ 2 && defMul a b == m)
+  else !(hasFactorAux m (m / 2 + 1) (m / 2 + 1))
 
 /-- Теорема 2 (Сертификат порога 16, неразложимости 57 и 50 атомов на [0..100]):
     1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
     2. Число 57 (составное 3 * 19 в N) является ⊙_2-атомом.
-    3. На отрезке [0..100] существует ровно 50 неразложимых ⊙_2-атомов
-       (из 99 чисел [2..100] ровно 49 разложимы и 50 неразложимы). -/
+    3. На отрезке [0..100] существует ровно 50 неразложимых ⊙_2-атомов. -/
 theorem deformed_primes_certificate_up_to_100 :
     (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
     isAtomBool 57 = true ∧
