@@ -4,15 +4,15 @@
   порождённые уравнением Пелля u^2 - 240 * w^2 = 1 (где 240 = 16 * 15 — нормировочный вес
   марковской матрицы pMacro240 из ядра 7VL).
 
-  Доказываемые утверждения (универсально для всех t, x, y, z ∈ Z):
-  1. Минимальное решение уравнения Пелля u^2 - 240 * w^2 = 1: u = 31, w = 2 (961 - 960 = 1).
-  2. Дискретный буст вдоль оси x:
-       t' = 31*t - 30*x,   x' = -32*t + 31*x,   y' = y,   z' = z
-     является унимодулярным (det = 1) и двусторонне обратимым на Z^4.
-  3. Строгая инвариантность масштабированного интервала Минковского:
-       16*(t')^2 - 15*((x')^2 + (y')^2 + (z')^2) = 16*t^2 - 15*(x^2 + y^2 + z^2).
-  4. Досветовой предел скорости: v = 32/31, v^2 = 1024/961 < 16/15 = c^2 (χ),
-     при этом световой конус и знак времени (t > 0 при |x| < c*|t|) строго сохраняются.
+  Математическая структура:
+  - Квант времени χ = c^2 = 16/15 фиксирует масштабированный интервал Минковского
+    s^2(t, x, y, z) = 16*t^2 - 15*(x^2 + y^2 + z^2).
+  - Уравнение Пелля u^2 - (16 * 15) * w^2 = 1 (u = 31, w = 2) порождает рациональную
+    координатную скорость v = 32/31 < c и целочисленную унимодулярную матрицу буста
+    Λ = [[31, -30], [-32, 31]] ∈ SO^+(1, 3; Z).
+  - Доказана инвариантность интервала, светового конуса, двусторонняя обратимость на Z^4,
+    групповое сложение скоростей (Λ^2) и строгая ортохронность для всех причинных событий
+    (16*t^2 ≥ 15*x^2, t > 0 => t' > 0).
 
   Автор: Alex Mokhov (ORCID: 0009-0005-7759-1974)
   Среда: Standalone Lean 4 (только Init, ноль зависимостей, ноль sorry)
@@ -62,51 +62,58 @@ def doubleBoostX (t x y z : Int) : Int × Int × Int × Int :=
   let (t1, x1, y1, z1) := boostX t x y z
   boostX t1 x1 y1 z1
 
-/-! ### 4. Вспомогательные леммы квадратичной алгебры на Int -/
+/-! ### 4. Вспомогательные леммы квадратичной алгебры на Int (чистый Init) -/
+
+private theorem mul4_rearr1 (a b t x : Int) : (a * t) * (b * x) = (a * b) * (t * x) := by
+  calc (a * t) * (b * x)
+      = a * (t * (b * x)) := Int.mul_assoc a t (b * x)
+    _ = a * ((t * b) * x) := by rw [← Int.mul_assoc t b x]
+    _ = a * ((b * t) * x) := by rw [Int.mul_comm t b]
+    _ = a * (b * (t * x)) := by rw [Int.mul_assoc b t x]
+    _ = (a * b) * (t * x) := (Int.mul_assoc a b (t * x)).symm
+
+private theorem mul4_rearr2 (a b t x : Int) : (b * x) * (a * t) = (a * b) * (t * x) := by
+  rw [Int.mul_comm (b * x) (a * t)]
+  exact mul4_rearr1 a b t x
 
 private theorem sq_lin_diff (a b t x : Int) :
     (a * t - b * x) * (a * t - b * x) =
-      (a * a) * (t * t) - 2 * (a * b) * (t * x) + (b * b) * (x * x) := by
+      (a * a) * (t * t) - 2 * ((a * b) * (t * x)) + (b * b) * (x * x) := by
   have hexp : (a * t - b * x) * (a * t - b * x) =
       (a * t) * (a * t) - (a * t) * (b * x) - (b * x) * (a * t) + (b * x) * (b * x) := by
     simp only [Int.sub_mul, Int.mul_sub]
     omega
-  have h1 : (a * t) * (a * t) = (a * a) * (t * t) := by
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h2 : (a * t) * (b * x) = (a * b) * (t * x) := by
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h3 : (b * x) * (a * t) = (a * b) * (t * x) := by
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h4 : (b * x) * (b * x) = (b * b) * (x * x) := by
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  rw [hexp, h1, h2, h3, h4]
+  rw [hexp, mul4_rearr1 a a t t, mul4_rearr1 a b t x, mul4_rearr2 a b t x, mul4_rearr1 b b x x]
+  have h2 : 2 * ((a * b) * (t * x)) = (a * b) * (t * x) + (a * b) * (t * x) := by
+    have : (2 : Int) = 1 + 1 := rfl
+    rw [this, Int.add_mul, Int.one_mul]
+  rw [h2]
   omega
 
 private theorem sq_lin_neg_add (a b t x : Int) :
     (-a * t + b * x) * (-a * t + b * x) =
-      (a * a) * (t * t) - 2 * (a * b) * (t * x) + (b * b) * (x * x) := by
-  have hexp : (-a * t + b * x) * (-a * t + b * x) =
-      (-a * t) * (-a * t) + (-a * t) * (b * x) + (b * x) * (-a * t) + (b * x) * (b * x) := by
-    simp only [Int.add_mul, Int.mul_add]
+      (a * a) * (t * t) - 2 * ((a * b) * (t * x)) + (b * b) * (x * x) := by
+  have hrew : -a * t + b * x = b * x - a * t := by
+    have : -a * t = -(a * t) := Int.neg_mul a t
+    rw [this]
     omega
-  have h1 : (-a * t) * (-a * t) = (a * a) * (t * t) := by
-    have : -a * t = -(a * t) := Int.neg_mul a t
-    rw [this, Int.neg_mul_neg]
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h2 : (-a * t) * (b * x) = -((a * b) * (t * x)) := by
-    have : -a * t = -(a * t) := Int.neg_mul a t
-    rw [this, Int.neg_mul]
-    congr 1
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h3 : (b * x) * (-a * t) = -((a * b) * (t * x)) := by
-    have : -a * t = -(a * t) := Int.neg_mul a t
-    rw [this, Int.mul_neg]
-    congr 1
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  have h4 : (b * x) * (b * x) = (b * b) * (x * x) := by
-    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-  rw [hexp, h1, h2, h3, h4]
+  rw [hrew, sq_lin_diff b a x t]
+  have hcomm1 : (b * a) * (x * t) = (a * b) * (t * x) := by
+    rw [Int.mul_comm b a, Int.mul_comm x t]
+  rw [hcomm1]
   omega
+
+private theorem int_sq_nonneg (t : Int) : 0 ≤ t * t := by
+  rcases Int.le_total 0 t with hpos | hneg
+  · exact Int.mul_nonneg hpos hpos
+  · have h1 : 0 ≤ -t := by omega
+    have h2 : 0 ≤ (-t) * (-t) := Int.mul_nonneg h1 h1
+    rw [Int.neg_mul_neg] at h2
+    exact h2
+
+private theorem int_sq_le_sq {a b : Int} (ha : 0 ≤ a) (hab : a ≤ b) : a * a ≤ b * b := by
+  have hb : 0 ≤ b := Int.le_trans ha hab
+  exact Int.mul_le_mul hab hab ha hb
 
 /-! ### 5. Главные универсальные теоремы релятивистской инвариантности -/
 
@@ -139,7 +146,7 @@ theorem boostX_bijective_on_grid (t x y z : Int) :
     · simp only [Int.mul_sub, Int.mul_add]
       omega
     · congr 1
-      simp only [Int.mul_sub, Int.mul_add, Int.mul_neg]
+      simp only [Int.mul_sub, Int.mul_add]
       omega
   · congr 1
     · simp only [Int.mul_add]
@@ -162,25 +169,21 @@ theorem doubleBoostX_preserves_interval_and_subluminal (t x y z : Int) :
   dsimp at h2
   exact h2.trans h1
 
-/-- Теорема 5: Сохранение направления стрелы времени (ортохронность буста):
-    для любого времениподобного события в будущем (t > 0 и 16*t^2 > 15*x^2)
+/-- Теорема 5: Строгая ортохронность (сохранение причинного будущего):
+    для любого времениподобного или светового события в будущем (t > 0 и 16*t^2 ≥ 15*x^2)
     преобразованное время t' = 31*t - 30*x остаётся строго положительным (t' > 0). -/
-theorem boostX_preserves_future_arrow (t x : Int) (ht : t > 0) (htimelike : 16 * (t * t) > 15 * (x * x)) :
+theorem boostX_preserves_causal_future (t x : Int) (ht : t > 0) (hcausal : 16 * (t * t) ≥ 15 * (x * x)) :
     31 * t - 30 * x > 0 := by
   by_cases hsign : x ≤ 0
   · omega
-  · have hxpos : x > 0 := by omega
-    by_cases hfut : 31 * t - 30 * x > 0
+  · by_cases hfut : 31 * t - 30 * x > 0
     · exact hfut
     · exfalso
       have h31 : 31 * t ≤ 30 * x := by omega
       have hsq : (31 * t) * (31 * t) ≤ (30 * x) * (30 * x) :=
-        Int.mul_self_le_mul_self (by omega) h31
-      have h961 : (31 * t) * (31 * t) = 961 * (t * t) := by
-        simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-      have h900 : (30 * x) * (30 * x) = 900 * (x * x) := by
-        simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-      rw [h961, h900] at hsq
+        int_sq_le_sq (by omega) h31
+      rw [mul4_rearr1 31 31 t t, mul4_rearr1 30 30 x x] at hsq
+      have ht2 : 0 ≤ t * t := int_sq_nonneg t
       omega
 
 end DiscreteTime7VL_LorentzBoost
