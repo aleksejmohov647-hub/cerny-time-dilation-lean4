@@ -151,6 +151,16 @@ private theorem hyperbolic_param_identity_15 (k : Int) :
 
 /-! ### 3. Главные универсальные теоремы плотного спектра скоростей и предела Галилея -/
 
+private theorem interval_rearr_lemma (G D A B T TX X Y Z : Int) :
+    16 * ((G * G) * T - 2 * ((G * A) * TX) + (A * A) * X) -
+    15 * ((B * B) * T - 2 * ((B * G) * TX) + (G * G) * X + (D * D) * Y + (D * D) * Z) =
+    (16 * (G * G) - 15 * (B * B)) * T -
+    (15 * (G * G) - 16 * (A * A)) * X -
+    15 * ((D * D) * Y) - 15 * ((D * D) * Z) -
+    2 * ((16 * (G * A) - 15 * (B * G)) * TX) := by
+  simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul, Int.mul_assoc]
+  omega
+
 /-- Теорема 1 (Универсальная релятивистская инвариантность):
     Для ЛЮБОГО целочисленного импульса k ∈ Z и ЛЮБЫХ координат (t, x, y, z) ∈ Z^4
     масштабированный рациональный буст сохраняет интервал Минковского с множителем Δ(k)^2:
@@ -179,32 +189,10 @@ theorem scaledRationalBoostX_preserves_interval (k t x y z : Int) :
             simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
   have ht_id := hyperbolic_param_identity_16 k
   have hx_id := hyperbolic_param_identity_15 k
-  have h_expand_lhs :
-      16 * (((16 * (k * k) + 15) * (16 * (k * k) + 15)) * (t * t) -
-            2 * (((16 * (k * k) + 15) * (30 * k)) * (t * x)) +
-            ((30 * k) * (30 * k)) * (x * x)) -
-      15 * (((32 * k) * (32 * k)) * (t * t) -
-            2 * (((32 * k) * (16 * (k * k) + 15)) * (t * x)) +
-            ((16 * (k * k) + 15) * (16 * (k * k) + 15)) * (x * x) +
-            ((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (y * y) +
-            ((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (z * z)) =
-      (16 * ((16 * (k * k) + 15) * (16 * (k * k) + 15)) - 15 * ((32 * k) * (32 * k))) * (t * t) -
-      (15 * ((16 * (k * k) + 15) * (16 * (k * k) + 15)) - 16 * ((30 * k) * (30 * k))) * (x * x) -
-      15 * (((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (y * y)) -
-      15 * (((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (z * z)) -
-      2 * ((16 * ((16 * (k * k) + 15) * (30 * k)) - 15 * ((32 * k) * (16 * (k * k) + 15))) * (t * x)) := by
-    simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul, Int.mul_assoc]
-    have hc1 : 16 * (2 * (((16 * (k * k) + 15) * (30 * k)) * (t * x))) =
-               2 * (16 * (((16 * (k * k) + 15) * (30 * k)) * (t * x))) := by
-      rw [← Int.mul_assoc, Int.mul_comm 16 2, Int.mul_assoc]
-    have hc2 : 15 * (2 * (((32 * k) * (16 * (k * k) + 15)) * (t * x))) =
-               2 * (15 * (((32 * k) * (16 * (k * k) + 15)) * (t * x))) := by
-      rw [← Int.mul_assoc, Int.mul_comm 15 2, Int.mul_assoc]
-    rw [hc1, hc2]
-    omega
-  rw [h_expand_lhs, ht_id, hx_id, hcross]
+  rw [interval_rearr_lemma, ht_id, hx_id, hcross]
   simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul, Int.mul_assoc]
   omega
+
 
 
 /-- Теорема 2 (Инвариантность светового конуса при любом |k| ≥ 1):
