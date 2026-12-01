@@ -122,6 +122,7 @@ private theorem hyperbolic_param_identity_16 (k : Int) :
     omega
   have hk32 : (32 * k) * (32 * k) = 1024 * (k * k) := by
     rw [mul4_rearr 32 32 k k]
+    rfl
   rw [hplus, hminus, hk32]
   simp only [Int.mul_add, Int.mul_sub]
   omega
@@ -143,6 +144,7 @@ private theorem hyperbolic_param_identity_15 (k : Int) :
     omega
   have hk30 : (30 * k) * (30 * k) = 900 * (k * k) := by
     rw [mul4_rearr 30 30 k k]
+    rfl
   rw [hplus, hminus, hk30]
   simp only [Int.mul_add, Int.mul_sub]
   omega
@@ -177,21 +179,33 @@ theorem scaledRationalBoostX_preserves_interval (k t x y z : Int) :
             simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
   have ht_id := hyperbolic_param_identity_16 k
   have hx_id := hyperbolic_param_identity_15 k
-  set G := 16 * (k * k) + 15
-  set D := 16 * (k * k) - 15
   have h_expand_lhs :
-      16 * ((G * G) * (t * t) - 2 * ((G * (30 * k)) * (t * x)) + ((30 * k) * (30 * k)) * (x * x)) -
-      15 * (((32 * k) * (32 * k)) * (t * t) - 2 * (((32 * k) * G) * (t * x)) + (G * G) * (x * x) +
-            (D * D) * (y * y) + (D * D) * (z * z)) =
-      (16 * (G * G) - 15 * ((32 * k) * (32 * k))) * (t * t) -
-      (15 * (G * G) - 16 * ((30 * k) * (30 * k))) * (x * x) -
-      15 * ((D * D) * (y * y)) - 15 * ((D * D) * (z * z)) -
-      2 * ((16 * (G * (30 * k)) - 15 * ((32 * k) * G)) * (t * x)) := by
-    simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul]
+      16 * (((16 * (k * k) + 15) * (16 * (k * k) + 15)) * (t * t) -
+            2 * (((16 * (k * k) + 15) * (30 * k)) * (t * x)) +
+            ((30 * k) * (30 * k)) * (x * x)) -
+      15 * (((32 * k) * (32 * k)) * (t * t) -
+            2 * (((32 * k) * (16 * (k * k) + 15)) * (t * x)) +
+            ((16 * (k * k) + 15) * (16 * (k * k) + 15)) * (x * x) +
+            ((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (y * y) +
+            ((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (z * z)) =
+      (16 * ((16 * (k * k) + 15) * (16 * (k * k) + 15)) - 15 * ((32 * k) * (32 * k))) * (t * t) -
+      (15 * ((16 * (k * k) + 15) * (16 * (k * k) + 15)) - 16 * ((30 * k) * (30 * k))) * (x * x) -
+      15 * (((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (y * y)) -
+      15 * (((16 * (k * k) - 15) * (16 * (k * k) - 15)) * (z * z)) -
+      2 * ((16 * ((16 * (k * k) + 15) * (30 * k)) - 15 * ((32 * k) * (16 * (k * k) + 15))) * (t * x)) := by
+    simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul, Int.mul_assoc]
+    have hc1 : 16 * (2 * (((16 * (k * k) + 15) * (30 * k)) * (t * x))) =
+               2 * (16 * (((16 * (k * k) + 15) * (30 * k)) * (t * x))) := by
+      rw [← Int.mul_assoc, Int.mul_comm 16 2, Int.mul_assoc]
+    have hc2 : 15 * (2 * (((32 * k) * (16 * (k * k) + 15)) * (t * x))) =
+               2 * (15 * (((32 * k) * (16 * (k * k) + 15)) * (t * x))) := by
+      rw [← Int.mul_assoc, Int.mul_comm 15 2, Int.mul_assoc]
+    rw [hc1, hc2]
     omega
   rw [h_expand_lhs, ht_id, hx_id, hcross]
-  simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul]
+  simp only [Int.mul_add, Int.mul_sub, Int.sub_mul, Int.add_mul, Int.mul_assoc]
   omega
+
 
 /-- Теорема 2 (Инвариантность светового конуса при любом |k| ≥ 1):
     Поскольку Δ(k) = 16*k^2 - 15 ≥ 1 > 0 при |k| ≥ 1, событие лежит на световом конусе
@@ -224,7 +238,10 @@ theorem rationalBoost_strictly_subluminal (k : Int) :
   have hid := hyperbolic_param_identity_16 k
   have hD2 : 0 ≤ (16 * (k * k) - 15) * (16 * (k * k) - 15) :=
     int_sq_nonneg (16 * (k * k) - 15)
+  have h16D2 : 0 ≤ 16 * ((16 * (k * k) - 15) * (16 * (k * k) - 15)) :=
+    Int.mul_nonneg (by decide) hD2
   omega
+
 
 /-- Теорема 4 (Плотность малых скоростей и предел Галилея):
     1. При k = 1 получаем базовый квант с Δ(1) = 1, Γ(1) = 31 (скорость v(1) = 32/31 —
