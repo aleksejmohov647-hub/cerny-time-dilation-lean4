@@ -141,7 +141,7 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
   · split at h
     · omega
     · simp only [Bool.not_eq_true', List.any_eq_false, List.mem_range,
-                 Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, not_and] at h
+                   Bool.and_eq_true, decide_eq_true_eq] at h
       have hu_ge1 : u ≥ 1 := by
         by_cases hu0 : u = 0
         · subst hu0
@@ -150,25 +150,26 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
         · omega
       have h_prod : u * (v + 4) = m - 4 := by omega
       have hu_lt : u < (m - 4) / 4 + 1 := by
-        have h4u : 4 * u ≤ m - 4 := by
+        have hu4 : u * 4 ≤ m - 4 := by
           have hm_le : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u (by omega)
-          rw [Nat.mul_comm u 4] at hm_le
           omega
-        have hdiv : u ≤ (m - 4) / 4 := Nat.le_div_iff_mul_le (by decide) |>.mpr h4u
+        have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
         omega
-      exact h u hu_lt hu_ge1 v (by omega) h_prod
+      have h_inner := h u hu_lt
+      simp only [hu_ge1, true_and, decide_eq_true_eq] at h_inner
+      exact h_inner v (by omega) h_prod
 
-/-- Теорема 2 (Сертификат порога 16, «простого Гротендика» 57 и 50 атомов на [0..100]):
+/-- Теорема 2 (Сертификат порога 16, «простого Гротендика» 57 и 49 атомов на [0..100]):
     1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
     2. Число 57 (составное 3 * 19 в N) является строгим ⊙_2-атомом (`IsDeformedAtom 57`).
-    3. На отрезке [0..100] существует ровно 50 неразложимых ⊙_2-атомов. -/
+    3. На отрезке [0..100] существует ровно 49 неразложимых ⊙_2-атомов. -/
 theorem deformed_primes_certificate_up_to_100 :
     (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
     IsDeformedAtom 57 ∧
     (isAtomBool 11 = true ∧ isAtomBool 15 = true ∧ isAtomBool 17 = true ∧
      isAtomBool 21 = true ∧ isAtomBool 23 = true ∧ isAtomBool 27 = true ∧
      isAtomBool 33 = true ∧ isAtomBool 35 = true) ∧
-    ((List.range 101).filter isAtomBool).length = 50 := by
+    ((List.range 101).filter isAtomBool).length = 49 := by
   refine ⟨by decide, isAtomBool_sound (by decide), by decide, by decide⟩
 
 end DiscreteTime7VL_DeformedPrimes_v2
