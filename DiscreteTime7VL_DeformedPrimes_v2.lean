@@ -1,8 +1,8 @@
 /-!
   DiscreteTime7VL_DeformedPrimes_v2.lean
-  7VL: Бесконечность неразложимых элементов (атомов), монотонность факторизации
-  и порог обрушения единственности разложения в деформированной арифметике
-  a ⊙_2 b = a * b + 2 * |a - b| (при кванте трения ε = !3 = 2).
+  7VL: Бесконечность неразложимых элементов (атомов), монотонность факторизации,
+  парадоксы неассоциативности и порог обрушения единственности разложения
+  в деформированной арифметике a ⊙_2 b = a * b + 2 * |a - b| (при ε = !3 = 2).
 
   Автор: Alex Mokhov (ORCID: 0009-0005-7759-1974)
   Среда: Standalone Lean 4 (только Init, ноль зависимостей, ноль sorry)
@@ -24,13 +24,26 @@ def IsStdPrime (p : Nat) : Prop :=
 def IsDeformedAtom (m : Nat) : Prop :=
   m ≥ 2 ∧ ∀ a b : Nat, a ≥ 2 → b ≥ 2 → defMul a b ≠ m
 
-/-! ### 1. Фундаментальные тождества и монотонность операции ⊙_2 -/
+/-! ### 1. Фундаментальные тождества, парадоксы и монотонность операции ⊙_2 -/
 
 /-- Коммутативность операции ⊙_2 -/
 theorem defMul_comm (a b : Nat) : defMul a b = defMul b a := by
   dsimp [defMul]
   rw [Nat.mul_comm a b]
   split <;> split <;> omega
+
+/-- Парадокс «анти-единицы»: 1 не является нейтральным элементом,
+    а действует как оператор сдвига 1 ⊙_2 n = 3n - 2 для n ≥ 1 -/
+theorem defMul_one_left {n : Nat} (hn : n ≥ 1) : defMul 1 n = 3 * n - 2 := by
+  dsimp [defMul]
+  split <;> omega
+
+/-- Парадокс неассоциативности: порядок расстановки скобок меняет результат вдвое -/
+theorem defMul_not_assoc :
+    defMul (defMul 2 2) 3 = 14 ∧
+    defMul 2 (defMul 2 3) = 28 ∧
+    defMul (defMul 2 2) 3 ≠ defMul 2 (defMul 2 3) := by
+  decide
 
 /-- Базовое алгебраическое тождество для a ≥ b ≥ 2:
     (u + 2) ⊙_2 (v + 2) = u * (v + 4) + 4, где u = a - 2, v = b - 2 -/
@@ -74,8 +87,7 @@ theorem defMul_strictly_increasing {a b : Nat} (ha : a ≥ 2) (hb : b ≥ 2) :
 /-- Теорема 1 (Бесконечное семейство ⊙_2-атомов вида p + 4):
     Для ЛЮБОГО стандартного простого числа p ≥ 7 число m = p + 4 является
     неразложимым ⊙_2-атомом (при p = 5 имеем 5 + 4 = 9 = 3 ⊙_2 3, поэтому
-    точная граница начинается именно с p ≥ 7).
-    Поскольку простых чисел бесконечно много, множество ⊙_2-атомов бесконечно. -/
+    точная граница начинается именно с p ≥ 7). -/
 theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp7 : p ≥ 7) :
     IsDeformedAtom (p + 4) := by
   refine ⟨by omega, ?_⟩
@@ -103,7 +115,7 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp7 : p �
     rw [Nat.mul_one, hp_prod] at h_lt
     exact Nat.lt_irrefl p h_lt
 
-/-! ### 3. Вычислимый критерий атомарности и его математическая корректность -/
+/-! ### 3. Вычислимый критерий атомарности: корректность (soundness) и полнота (completeness) -/
 
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
@@ -161,10 +173,34 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
       rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
       exact ⟨hu_ge1, ⟨v, List.mem_range.mpr (by omega), beq_iff_eq.mpr h_prod⟩⟩
 
-/-- Теорема 2 (Сертификат порога 16, «простого Гротендика» 57 и 49 атомов на [0..100]):
-    1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
-    2. Число 57 (составное 3 * 19 в N) является строгим ⊙_2-атомом (`IsDeformedAtom 57`).
-    3. На отрезке [0..100] существует ровно 49 неразложимых ⊙_2-атомов. -/
+/-- Полнота вычислимого критерия:
+    Если `m` является ⊙_2-атомом, то `isAtomBool m` гарантированно возвращает `true`. -/
+theorem isAtomBool_complete {m : Nat} (h : IsDeformedAtom m) : isAtomBool m = true := by
+  rcases h with ⟨hm2, h_no_mul⟩
+  dsimp [isAtomBool]
+  split
+  · omega
+  · split
+    · rfl
+    · rw [Bool.not_eq_true', List.any_eq_false]
+      intro u _ h_cond
+      rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h_cond
+      rcases h_cond with ⟨_, v, hv_mem, h_beq⟩
+      have hv_le_u : v ≤ u := by
+        have := List.mem_range.mp hv_mem
+        omega
+      have h_prod : u * (v + 4) = m - 4 := beq_iff_eq.mp h_beq
+      have h_def : defMul (u + 2) (v + 2) = m := by
+        rw [defMul_shifted_ge hv_le_u]
+        omega
+      exact h_no_mul (u + 2) (v + 2) (by omega) (by omega) h_def
+
+/-- Критерий эквивалентности `isAtomBool m = true ↔ IsDeformedAtom m` -/
+theorem isAtomBool_iff (m : Nat) : isAtomBool m = true ↔ IsDeformedAtom m :=
+  ⟨isAtomBool_sound, isAtomBool_complete⟩
+
+/-! ### 4. Сертификат порога 16, «простого Гротендика» 57 и 49 атомов на [0..100] -/
+
 theorem deformed_primes_certificate_up_to_100 :
     (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
     IsDeformedAtom 57 ∧
