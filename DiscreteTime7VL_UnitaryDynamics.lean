@@ -9,6 +9,15 @@
 
 namespace DiscreteTime7VL.UnitaryDynamics
 
+/-- Доказательство x * x >= 0 на чистом Init без Mathlib -/
+theorem int_sq_nonneg (x : Int) : x * x ≥ 0 := by
+  cases x with
+  | ofNat n =>
+    exact Int.ofNat_zero_le (n * n)
+  | negSucc n =>
+    change Int.ofNat ((n + 1) * (n + 1)) ≥ 0
+    exact Int.ofNat_zero_le _
+
 /-- Размер фундаментального цикла для порядка q -/
 def cycleSize (q : Nat) : Nat := q * q + q + 1
 
@@ -26,7 +35,7 @@ theorem fieldNormSq_nonneg (psi : List Int) : fieldNormSq psi ≥ 0 := by
   | nil => decide
   | cons x xs ih =>
     unfold fieldNormSq
-    have hsq : x * x ≥ 0 := Int.mul_self_nonneg x
+    have hsq : x * x ≥ 0 := int_sq_nonneg x
     omega
 
 /-- Циклический сдвиг списка на 1 такт дискретного времени -/
@@ -51,7 +60,7 @@ theorem shiftStep_preserves_norm (psi : List Int) :
   | cons x xs =>
     unfold shiftStep
     rw [fieldNormSq_append]
-    unfold fieldNormSq
+    simp [fieldNormSq]
     omega
 
 /-- Многошаговая эволюция за t тактов дискретного времени -/
