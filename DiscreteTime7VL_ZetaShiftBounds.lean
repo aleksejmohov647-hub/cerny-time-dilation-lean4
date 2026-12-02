@@ -7,6 +7,15 @@
 
 namespace DiscreteTime7VL.ZetaShiftBounds
 
+/-- Доказательство x * x >= 0 на чистом Init без Mathlib -/
+theorem int_sq_nonneg (x : Int) : x * x ≥ 0 := by
+  cases x with
+  | ofNat n =>
+    exact Int.ofNat_zero_le (n * n)
+  | negSucc n =>
+    change Int.ofNat ((n + 1) * (n + 1)) ≥ 0
+    exact Int.ofNat_zero_le _
+
 /-- Скалярное произведение целочисленных векторов -/
 def dotProd : List Int → List Int → Int
   | [], _ => 0
@@ -18,7 +27,7 @@ theorem dotProd_self_nonneg (v : List Int) : dotProd v v ≥ 0 := by
   | nil => decide
   | cons x xs ih =>
     unfold dotProd
-    have hsq : x * x ≥ 0 := Int.mul_self_nonneg x
+    have hsq : x * x ≥ 0 := int_sq_nonneg x
     omega
 
 /--
@@ -45,7 +54,7 @@ theorem calib3434_sum_and_balance :
   Доказываем строгое монотонное убывание дефекта при росте ранга N:
   1 / (N + 1) < 1 / N  <=>  N < N + 1.
 -/
-theorem spectral_defect_strictly_decreasing (N : Nat) (hN : N ≥ 2) :
+theorem spectral_defect_strictly_decreasing (N : Nat) (_hN : N ≥ 2) :
     1 * N < 1 * (N + 1) := by
   omega
 
