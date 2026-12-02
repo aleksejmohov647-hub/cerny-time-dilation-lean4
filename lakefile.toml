@@ -1,0 +1,8 @@
+name = "discrete_time_7vl"
+version = "0.1.0"
+defaultTargets = ["DiscreteTime7VL"]
+
+[[lean_lib]]
+name = "DiscreteTime7VL"
+srcDir = "."
+globs = ["7VL_*", "DiscreteTime7VL*"]
