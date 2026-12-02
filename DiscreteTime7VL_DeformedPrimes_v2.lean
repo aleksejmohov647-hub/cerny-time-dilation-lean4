@@ -120,6 +120,7 @@ theorem shifted_prime_is_deformed_atom {p : Nat} (hp : IsStdPrime p) (hp7 : p �
 def isAtomBool (m : Nat) : Bool :=
   if m < 2 then false
   else if m < 4 then true
+  else if m == 4 then false
   else
     let target := m - 4
     let us := List.range (target / 4 + 1)
@@ -152,27 +153,30 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
   · contradiction
   · split at h
     · omega
-    · rw [Bool.not_eq_true', List.any_eq_false] at h
-      have hu_ge1 : u ≥ 1 := by
-        by_cases hu0 : u = 0
-        · subst hu0
-          have hm4 : m = 4 := by
-            have : 0 + 4 = m := by simpa [Nat.zero_mul] using h_eq
-            exact this.symm
-          subst hm4
-          simp at h
-        · omega
-      have h_prod : u * (v + 4) = m - 4 := by omega
-      have hu_lt : u < (m - 4) / 4 + 1 := by
-        have hu4 : u * 4 ≤ m - 4 := by
-          rw [← h_prod]
-          exact Nat.mul_le_mul_left u (by omega)
-        have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
-        exact Nat.lt_succ_of_le hdiv
-      have h_inner := h u (List.mem_range.mpr hu_lt)
-      apply h_inner
-      rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
-      exact ⟨hu_ge1, ⟨v, List.mem_range.mpr (by omega), beq_iff_eq.mpr h_prod⟩⟩
+    · split at h
+      · contradiction
+      · rename_i _ _ h_ne4
+        rw [Bool.not_eq_true', List.any_eq_false] at h
+        have hu_ge1 : u ≥ 1 := by
+          by_cases hu0 : u = 0
+          · subst hu0
+            have hm4 : m = 4 := by
+              have : 0 + 4 = m := by simpa [Nat.zero_mul] using h_eq
+              exact this.symm
+            subst hm4
+            simp at h_ne4
+          · omega
+        have h_prod : u * (v + 4) = m - 4 := by omega
+        have hu_lt : u < (m - 4) / 4 + 1 := by
+          have hu4 : u * 4 ≤ m - 4 := by
+            rw [← h_prod]
+            exact Nat.mul_le_mul_left u (by omega)
+          have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
+          exact Nat.lt_succ_of_le hdiv
+        have h_inner := h u (List.mem_range.mpr hu_lt)
+        apply h_inner
+        rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
+        exact ⟨hu_ge1, ⟨v, List.mem_range.mpr (by omega), beq_iff_eq.mpr h_prod⟩⟩
 
 /-- Полнота вычислимого критерия:
     Если `m` является ⊙_2-атомом, то `isAtomBool m` гарантированно возвращает `true`. -/
@@ -183,24 +187,31 @@ theorem isAtomBool_complete {m : Nat} (h : IsDeformedAtom m) : isAtomBool m = tr
   · omega
   · split
     · rfl
-    · rw [Bool.not_eq_true', List.any_eq_false]
-      intro u _ h_cond
-      rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h_cond
-      rcases h_cond with ⟨_, v, hv_mem, h_beq⟩
-      have hv_le_u : v ≤ u := by
-        have := List.mem_range.mp hv_mem
-        omega
-      have h_prod : u * (v + 4) = m - 4 := beq_iff_eq.mp h_beq
-      have h_def : defMul (u + 2) (v + 2) = m := by
-        rw [defMul_shifted_ge hv_le_u]
-        omega
-      exact h_no_mul (u + 2) (v + 2) (by omega) (by omega) h_def
+    · split
+      · rename_i _ _ hm4
+        have hm4_eq : m = 4 := beq_iff_eq.mp hm4
+        exfalso
+        apply h_no_mul 2 2 (by omega) (by omega)
+        rw [hm4_eq]
+        decide
+      · rw [Bool.not_eq_true', List.any_eq_false]
+        intro u _ h_cond
+        rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h_cond
+        rcases h_cond with ⟨_, v, hv_mem, h_beq⟩
+        have hv_le_u : v ≤ u := by
+          have := List.mem_range.mp hv_mem
+          omega
+        have h_prod : u * (v + 4) = m - 4 := beq_iff_eq.mp h_beq
+        have h_def : defMul (u + 2) (v + 2) = m := by
+          rw [defMul_shifted_ge hv_le_u]
+          omega
+        exact h_no_mul (u + 2) (v + 2) (by omega) (by omega) h_def
 
 /-- Критерий эквивалентности `isAtomBool m = true ↔ IsDeformedAtom m` -/
 theorem isAtomBool_iff (m : Nat) : isAtomBool m = true ↔ IsDeformedAtom m :=
   ⟨isAtomBool_sound, isAtomBool_complete⟩
 
-/-! ### 4. Сертификат порога 16, «простого Гротендика» 57 и 49 атомов на [0..100] -/
+/-! ### 4. Сертификат порога 16, «простого Гротендика» 57 и 48 атомов на [0..100] -/
 
 theorem deformed_primes_certificate_up_to_100 :
     (defMul 2 5 = 16 ∧ defMul 4 4 = 16) ∧
@@ -208,7 +219,7 @@ theorem deformed_primes_certificate_up_to_100 :
     (isAtomBool 11 = true ∧ isAtomBool 15 = true ∧ isAtomBool 17 = true ∧
      isAtomBool 21 = true ∧ isAtomBool 23 = true ∧ isAtomBool 27 = true ∧
      isAtomBool 33 = true ∧ isAtomBool 35 = true) ∧
-    ((List.range 101).filter isAtomBool).length = 49 := by
+    ((List.range 101).filter isAtomBool).length = 48 := by
   refine ⟨by decide, isAtomBool_sound (by decide), by decide, by decide⟩
 
 end DiscreteTime7VL_DeformedPrimes_v2
