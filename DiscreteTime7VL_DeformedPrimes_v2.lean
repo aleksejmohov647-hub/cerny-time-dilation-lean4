@@ -120,8 +120,8 @@ def isAtomBool (m : Nat) : Bool :=
 theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m := by
   have hm2 : m ≥ 2 := by
     dsimp [isAtomBool] at h
-    by_cases h2 : m < 2
-    · simp [h2] at h
+    split at h
+    · contradiction
     · omega
   refine ⟨hm2, ?_⟩
   suffices hge : ∀ a b : Nat, a ≥ 2 → b ≥ 2 → a ≥ b → defMul a b ≠ m by
@@ -136,30 +136,28 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
   have huv : u ≥ v := by omega
   rw [defMul_shifted_ge huv] at h_eq
   dsimp [isAtomBool] at h
-  by_cases hm4 : m < 4
-  · omega
-  · have h2 : ¬(m < 2) := by omega
-    simp only [ite_eq_right, h2, hm4, not_false_eq_true] at h
-    rw [Bool.not_eq_true', List.any_eq_false] at h
-    have hu_ge1 : u ≥ 1 := by
-      by_cases hu0 : u = 0
-      · subst hu0
-        simp at h_eq
+  split at h
+  · contradiction
+  · split at h
+    · omega
+    · rw [Bool.not_eq_true', List.any_eq_false] at h
+      have hu_ge1 : u ≥ 1 := by
+        by_cases hu0 : u = 0
+        · subst hu0
+          rw [Nat.zero_mul, Nat.zero_add] at h_eq
+          omega
+        · omega
+      have h_prod : u * (v + 4) = m - 4 := by omega
+      have hu_lt : u < (m - 4) / 4 + 1 := by
+        have hu4 : u * 4 ≤ m - 4 := by
+          have hm_le : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u (by omega)
+          omega
+        have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
         omega
-      · omega
-    have h_prod : u * (v + 4) = m - 4 := by omega
-    have hu_lt : u < (m - 4) / 4 + 1 := by
-      have hu4 : u * 4 ≤ m - 4 := by
-        have hm_le : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u (by omega)
-        omega
-      have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
-      omega
-    have h_inner := h u (List.mem_range.mpr hu_lt)
-    rw [Bool.and_eq_false_iff, List.any_eq_false] at h_inner
-    rcases h_inner with h_not_u | h_v
-    · simp [hu_ge1] at h_not_u
-    · have h_pair := h_v v (List.mem_range.mpr (by omega))
-      simp [h_prod] at h_pair
+      have h_inner := h u (List.mem_range.mpr hu_lt)
+      apply h_inner
+      rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
+      exact ⟨hu_ge1, ⟨v, List.mem_range.mpr (by omega), beq_iff_eq.mpr h_prod⟩⟩
 
 /-- Теорема 2 (Сертификат порога 16, «простого Гротендика» 57 и 49 атомов на [0..100]):
     1. На m = 16 единственность разложения ломается: 2 ⊙_2 5 = 16 и 4 ⊙_2 4 = 16.
