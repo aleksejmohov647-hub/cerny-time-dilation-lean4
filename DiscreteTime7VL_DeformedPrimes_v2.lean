@@ -144,7 +144,9 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
       have hu_ge1 : u ≥ 1 := by
         by_cases hu0 : u = 0
         · subst hu0
-          rw [Nat.zero_mul, Nat.zero_add] at h_eq
+          have hm4_eq : m = 4 := by
+            have : 0 + 4 = m := by simpa [Nat.zero_mul] using h_eq
+            omega
           omega
         · omega
       have h_prod : u * (v + 4) = m - 4 := by omega
