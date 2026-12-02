@@ -152,8 +152,8 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
       have h_prod : u * (v + 4) = m - 4 := by omega
       have hu_lt : u < (m - 4) / 4 + 1 := by
         have hu4 : u * 4 ≤ m - 4 := by
-          have hm_le : u * 4 ≤ u * (v + 4) := Nat.mul_le_mul_left u (by omega)
-          omega
+          rw [← h_prod]
+          exact Nat.mul_le_mul_left u (by omega)
         have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
         omega
       have h_inner := h u (List.mem_range.mpr hu_lt)
