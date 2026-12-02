@@ -139,8 +139,7 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
   by_cases hm4 : m < 4
   · omega
   · have h2 : ¬(m < 2) := by omega
-    rw [if_neg h2, if_neg hm4] at h
-    dsimp only at h
+    simp only [ite_eq_right, h2, hm4, not_false_eq_true] at h
     rw [Bool.not_eq_true', List.any_eq_false] at h
     have hu_ge1 : u ≥ 1 := by
       by_cases hu0 : u = 0
