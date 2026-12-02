@@ -167,7 +167,7 @@ theorem isAtomBool_sound {m : Nat} (h : isAtomBool m = true) : IsDeformedAtom m 
           rw [← h_prod]
           exact Nat.mul_le_mul_left u (by omega)
         have hdiv : u ≤ (m - 4) / 4 := (Nat.le_div_iff_mul_le (by decide)).mpr hu4
-        omega
+        exact Nat.lt_succ_of_le hdiv
       have h_inner := h u (List.mem_range.mpr hu_lt)
       apply h_inner
       rw [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
