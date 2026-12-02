@@ -1,0 +1,42 @@
+name: Build & Check Zero-Sorry
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-lean:
+    name: Verify Lean 4 Certificates & Lake Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4 via Elan
+        run: |
+          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Check Zero-Sorry & Build Library
+        run: |
+          FILES=$(find . -name "*.lean" -not -path "./.lake/*")
+          if [ -z "$FILES" ]; then
+            echo "Error: No .lean files found in repository"
+            exit 1
+          fi
+
+          COUNT=0
+          for file in $FILES; do
+            echo "Checking $file..."
+            if grep -nE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b|\badmit\b)" "$file"; then
+              echo "Error: 'sorry', 'admit' or 'axiom' found in $file!"
+              exit 1
+            fi
+            COUNT=$((COUNT + 1))
+          done
+
+          lake build
+          echo "Successfully built library and verified $COUNT Lean 4 file(s) with zero sorry!"
