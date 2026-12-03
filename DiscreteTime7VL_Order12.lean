@@ -69,7 +69,11 @@ def isPrimitiveRootBool (g p : Nat) : Bool :=
   (modPow g phi p == 1) &&
   !(List.range' 1 (phi - 1)).any fun d => (phi % d == 0) && (modPow g d p == 1)
 
-/-- Теорема 1 (Структура поля F_157 и 12-секторный генератор) -/
+/-- Теорема 1 (Структура поля F_157 и 12-секторный генератор):
+    1. Модуль N(12) = 157 — простое число, поэтому Z_157 является полем F_157.
+    2. Мультипликативная группа F_157^* имеет порядок 156 = 12 × 13.
+    3. Элемент g = 5 — примитивный корень F_157^* (точный период 156), причём
+       кубический вычет 5^52 ≡ 12 (mod 157) точно воспроизводит порядок q = 12. -/
 theorem field_157_primitive_root_and_sectors :
     projPoints 12 = 157 ∧
     isPrimeBool 157 = true ∧
@@ -78,9 +82,9 @@ theorem field_157_primitive_root_and_sectors :
     isPrimitiveRootBool 5 157 = true ∧
     modPow 5 156 157 = 1 ∧
     modPow 5 78 157 = 156 ∧
-    modPow 5 52 157 = 144 ∧
-    modPow 5 13 157 = 130 ∧
-    modPow 5 12 157 = 145 := by
+    modPow 5 52 157 = 12 ∧
+    modPow 5 13 157 = 22 ∧
+    modPow 5 12 157 = 130 := by
   decide
 
 /-! ### 3. Второй этаж (11 × 12 × 13 = 1716): проективные реперы и склейка с ядром 7VL -/
