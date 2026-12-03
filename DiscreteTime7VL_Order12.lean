@@ -45,15 +45,19 @@ theorem universal_two_level_volume_identity (q : Nat) (hq : q ≥ 1) :
 
 /-! ### 2. Первый этаж (12 × 13 = 156): простота N(12) = 157 и примитивный корень F_157^* -/
 
-/-- Быстрое бинарное возведение в степень по модулю m (O(log exp) шагов) -/
-def modPow (base exp m : Nat) : Nat :=
-  match exp with
+/-- Структурно-рекурсивное быстрое возведение в степень по модулю m -/
+def modPowAux (fuel base exp m : Nat) : Nat :=
+  match fuel with
   | 0 => 1 % m
-  | k + 1 =>
-    let half := modPow base ((k + 1) / 2) m
-    let sq := (half * half) % m
-    if (k + 1) % 2 == 0 then sq else (base * sq) % m
-termination_by exp
+  | f + 1 =>
+    if exp == 0 then 1 % m
+    else
+      let half := modPowAux f base (exp / 2) m
+      let sq := (half * half) % m
+      if exp % 2 == 0 then sq else (base * sq) % m
+
+def modPow (base exp m : Nat) : Nat :=
+  modPowAux 12 base exp m
 
 /-- Проверка простоты числа n методом перебора делителей до n -/
 def isPrimeBool (n : Nat) : Bool :=
