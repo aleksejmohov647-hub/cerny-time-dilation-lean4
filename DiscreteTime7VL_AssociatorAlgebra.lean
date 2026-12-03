@@ -84,17 +84,19 @@ theorem associator_closed_form_asymptotic (a b c : Nat)
   have habZ : Int.ofNat (a - b) = Int.ofNat a - Int.ofNat b := Int.ofNat_sub ha_ge_b
   have hbcZ : Int.ofNat (b - c) = Int.ofNat b - Int.ofNat c := Int.ofNat_sub hbc
   have h1Z : Int.ofNat (a * b + 2 * (a - b) - c) =
-      Int.ofNat (a * b + 2 * (a - b)) - Int.ofNat c := Int.ofNat_sub h_ab_ge_c'
+      Int.ofNat a * Int.ofNat b + Int.ofNat 2 * (Int.ofNat a - Int.ofNat b) - Int.ofNat c := by
+    rw [Int.ofNat_sub h_ab_ge_c']; simp only [ofNat_add_id, ofNat_mul_id, habZ]
   have h2Z : Int.ofNat (a - (b * c + 2 * (b - c))) =
-      Int.ofNat a - Int.ofNat (b * c + 2 * (b - c)) := Int.ofNat_sub habc'
+      Int.ofNat a - (Int.ofNat b * Int.ofNat c + Int.ofNat 2 * (Int.ofNat b - Int.ofNat c)) := by
+    rw [Int.ofNat_sub habc']; simp only [ofNat_add_id, ofNat_mul_id, hbcZ]
   have h3Z : Int.ofNat (2 * (a * c) + a - 3 * c) =
-      Int.ofNat (2 * (a * c) + a) - Int.ofNat (3 * c) := by
-    apply Int.ofNat_sub
-    have hm : 2 * c ≤ a * c := Nat.mul_le_mul_right c ha2
-    omega
-  rw [h1Z, h2Z, h3Z]
+      Int.ofNat 2 * (Int.ofNat a * Int.ofNat c) + Int.ofNat a - Int.ofNat 3 * Int.ofNat c := by
+    have hge3 : 2 * (a * c) + a ≥ 3 * c := by
+      have hm : 2 * c ≤ a * c := Nat.mul_le_mul_right c ha2
+      omega
+    rw [Int.ofNat_sub hge3]; simp only [ofNat_add_id, ofNat_mul_id]
   simp only [ofNat_add_id, ofNat_mul_id]
-  rw [habZ, hbcZ]
+  rw [h1Z, h2Z, h3Z, habZ, hbcZ]
   have hn2 : Int.ofNat 2 = 2 := rfl
   have hn3 : Int.ofNat 3 = 3 := rfl
   rw [hn2, hn3]
@@ -138,12 +140,12 @@ theorem left_alternativity_exact_defect (a c : Nat) (hc : c ≥ 2) (hac : a ≥ 
   apply nat_sub_eq_of_int
   have hacZ : Int.ofNat (a - c) = Int.ofNat a - Int.ofNat c := Int.ofNat_sub hac
   have h1Z : Int.ofNat (a * c + 2 * (a - c) - a) =
-      Int.ofNat (a * c + 2 * (a - c)) - Int.ofNat a := Int.ofNat_sub h_ac_ge_a
-  have h2Z : Int.ofNat (a * a - c) = Int.ofNat (a * a) - Int.ofNat c :=
-    Int.ofNat_sub h_aa_ge_c
-  rw [h1Z, h2Z]
+      Int.ofNat a * Int.ofNat c + Int.ofNat 2 * (Int.ofNat a - Int.ofNat c) - Int.ofNat a := by
+    rw [Int.ofNat_sub h_ac_ge_a]; simp only [ofNat_add_id, ofNat_mul_id, hacZ]
+  have h2Z : Int.ofNat (a * a - c) = Int.ofNat a * Int.ofNat a - Int.ofNat c := by
+    rw [Int.ofNat_sub h_aa_ge_c]; simp only [ofNat_mul_id]
   simp only [ofNat_add_id, ofNat_mul_id]
-  rw [hacZ]
+  rw [h1Z, h2Z, hacZ]
   have hn2 : Int.ofNat 2 = 2 := rfl
   rw [hn2]
   simp only [Int.add_mul, Int.sub_mul, Int.mul_add, Int.mul_sub, Int.mul_assoc]
