@@ -53,7 +53,7 @@ theorem mulSym_shift_ge {eps a b : Nat} (hab : a ≥ b) (hae : a ≥ eps) :
   have h2 : (a - eps) * b = a * b - eps * b := Nat.sub_mul a eps b
   have h3 : (a - eps) * eps = a * eps - eps * eps := Nat.sub_mul a eps eps
   have hge1 : eps * eps ≤ a * eps := Nat.mul_le_mul_right eps hae
-  have hge2 : eps * b ≤ a * b := Nat.mul_le_mul_right b hab
+  have hge2 : eps * b ≤ a * b := Nat.mul_le_mul_right b hae
   rw [h1, h2, h3]
   omega
 
@@ -83,31 +83,7 @@ private theorem expand_rhs_prod (u d2 c k : Nat) :
     (2 + u + d2) * (2 * c + u * c + 2 * k) =
       4 * c + 4 * (u * c) + u * (u * c) + 2 * (d2 * c) + d2 * (u * c) +
       4 * k + 2 * (u * k) + 2 * (d2 * k) := by
-  simp only [Nat.add_mul, Nat.mul_add]
-  have hc2 : c * 2 = 2 * c := Nat.mul_comm c 2
-  have huc2 : (u * c) * 2 = 2 * (u * c) := Nat.mul_comm (u * c) 2
-  have hcu : c * u = u * c := Nat.mul_comm c u
-  have huuc : u * (u * c) = (u * u) * c := (Nat.mul_assoc u u c).symm
-  have hduc : d2 * (u * c) = (d2 * u) * c := (Nat.mul_assoc d2 u c).symm
-  have hk2 : k * 2 = 2 * k := Nat.mul_comm k 2
-  have huk2 : (u * k) * 2 = 2 * (u * k) := Nat.mul_comm (u * k) 2
-  have hdk2 : (d2 * k) * 2 = 2 * (d2 * k) := Nat.mul_comm (d2 * k) 2
-  have h2uc : 2 * (u * c) = (2 * u) * c := (Nat.mul_assoc 2 u c).symm
-  have h2uk : 2 * (u * k) = (2 * u) * k := (Nat.mul_assoc 2 u k).symm
-  have h2dc : 2 * (d2 * c) = (2 * d2) * c := (Nat.mul_assoc 2 d2 c).symm
-  have h2dk : 2 * (d2 * k) = (2 * d2) * k := (Nat.mul_assoc 2 d2 k).symm
-  try rw [hc2]
-  try rw [huc2]
-  try rw [hcu]
-  try rw [huuc]
-  try rw [hduc]
-  try rw [hk2]
-  try rw [huk2]
-  try rw [hdk2]
-  try rw [h2uc]
-  try rw [h2uk]
-  try rw [h2dc]
-  try rw [h2dk]
+  simp only [Nat.add_mul, Nat.mul_add, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
   omega
 
 private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
@@ -132,6 +108,7 @@ private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
   have h_abc : (4 + 4 * u + u * u + 4 * d2 + d2 * u) * c =
       4 * c + 4 * (u * c) + u * (u * c) + 4 * (d2 * c) + d2 * (u * c) := by
     simp only [Nat.add_mul]
+    rfl
   rw [h_abc, Nat.mul_sub_left_distrib]
   omega
 
