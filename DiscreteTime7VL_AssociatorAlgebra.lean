@@ -54,6 +54,9 @@ theorem mulSym_shift_ge {eps a b : Nat} (hab : a ≥ b) (hae : a ≥ eps) :
   have h3 : (a - eps) * eps = a * eps - eps * eps := Nat.sub_mul a eps eps
   have hge1 : eps * eps ≤ a * eps := Nat.mul_le_mul_right eps hae
   have hge2 : eps * b ≤ a * b := Nat.mul_le_mul_right b hae
+  have hge3 : eps * b ≤ a * eps := by
+    calc eps * b ≤ eps * a := Nat.mul_le_mul_left eps hab
+      _ = a * eps := Nat.mul_comm eps a
   rw [h1, h2, h3]
   omega
 
@@ -83,7 +86,33 @@ private theorem expand_rhs_prod (u d2 c k : Nat) :
     (2 + u + d2) * (2 * c + u * c + 2 * k) =
       4 * c + 4 * (u * c) + u * (u * c) + 2 * (d2 * c) + d2 * (u * c) +
       4 * k + 2 * (u * k) + 2 * (d2 * k) := by
-  simp only [Nat.add_mul, Nat.mul_add, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
+  simp only [Nat.add_mul, Nat.mul_add]
+  have t1 : u * (c * 4) = 4 * (u * c) := by
+    calc u * (c * 4) = u * (4 * c) := by rw [Nat.mul_comm c 4]
+      _ = (u * 4) * c := (Nat.mul_assoc u 4 c).symm
+      _ = (4 * u) * c := by rw [Nat.mul_comm u 4]
+      _ = 4 * (u * c) := Nat.mul_assoc 4 u c
+  have t2 : u * (c * 2) = 2 * (u * c) := by
+    calc u * (c * 2) = u * (2 * c) := by rw [Nat.mul_comm c 2]
+      _ = (u * 2) * c := (Nat.mul_assoc u 2 c).symm
+      _ = (2 * u) * c := by rw [Nat.mul_comm u 2]
+      _ = 2 * (u * c) := Nat.mul_assoc 2 u c
+  have t3 : d2 * (c * 2) = 2 * (d2 * c) := by
+    calc d2 * (c * 2) = d2 * (2 * c) := by rw [Nat.mul_comm c 2]
+      _ = (d2 * 2) * c := (Nat.mul_assoc d2 2 c).symm
+      _ = (2 * d2) * c := by rw [Nat.mul_comm d2 2]
+      _ = 2 * (d2 * c) := Nat.mul_assoc 2 d2 c
+  have t4 : u * (k * 2) = 2 * (u * k) := by
+    calc u * (k * 2) = u * (2 * k) := by rw [Nat.mul_comm k 2]
+      _ = (u * 2) * k := (Nat.mul_assoc u 2 k).symm
+      _ = (2 * u) * k := by rw [Nat.mul_comm u 2]
+      _ = 2 * (u * k) := Nat.mul_assoc 2 u k
+  have t5 : d2 * (k * 2) = 2 * (d2 * k) := by
+    calc d2 * (k * 2) = d2 * (2 * k) := by rw [Nat.mul_comm k 2]
+      _ = (d2 * 2) * k := (Nat.mul_assoc d2 2 k).symm
+      _ = (2 * d2) * k := by rw [Nat.mul_comm d2 2]
+      _ = 2 * (d2 * k) := Nat.mul_assoc 2 d2 k
+  rw [t1, t2, t3, t4, t5]
   omega
 
 private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
@@ -107,8 +136,7 @@ private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
   rw [h_ab]
   have h_abc : (4 + 4 * u + u * u + 4 * d2 + d2 * u) * c =
       4 * c + 4 * (u * c) + u * (u * c) + 4 * (d2 * c) + d2 * (u * c) := by
-    simp only [Nat.add_mul]
-    rfl
+    simp only [Nat.add_mul, Nat.mul_assoc]
   rw [h_abc, Nat.mul_sub_left_distrib]
   omega
 
