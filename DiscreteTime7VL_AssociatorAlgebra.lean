@@ -1,25 +1,6 @@
 /-!
   DiscreteTime7VL_AssociatorAlgebra.lean (v2, исправленная редакция)
-  7VL: Алгебраическая структура деформированной магмы (ℕ, ⊙_ε):
-  1. Универсальный закон гибкости: (a ⊙_ε b) ⊙_ε a = a ⊙_ε (b ⊙_ε a) для всех a, b, ε ∈ ℕ.
-  2. Зеркальная дуальность тройного произведения: (c ⊙_ε b) ⊙_ε a = a ⊙_ε (b ⊙_ε c).
-  3. Обобщённое сдвиговое тождество для ВСЕХ ε ∈ ℕ: при a ≥ b и a ≥ ε
-       a ⊙_ε b = (a - ε) * (b + ε) + ε * ε
-     (при ε = 2 даёт (a ⊙_2 b) - 4 = (a - 2) * (b + 2); тождество верно во всём
-      семействе ε и само по себе не выделяет ε = 2 — открытый вопрос уникальности).
-  4. Точная замкнутая формула ассоциатора в регулярном конусе (b ⊙_2 c ≥ a ≥ b ≥ c, b ≥ 2):
-       (a ⊙_2 b) ⊙_2 c + 2 * (b - c) = a ⊙_2 (b ⊙_2 c) + 2 * (a - b) * (2 * c + 3).
-  5. Точный закон ассоциатора на кванте трения b = !3 = 2 (конус 2 ≤ a ≤ 4, c ≤ 2):
-       (a ⊙_2 2) ⊙_2 c + 2 * (2 - c) = a ⊙_2 (2 ⊙_2 c) + 2 * (a - 2) * (2 * c + 3).
-     Строгая ассоциативность на кванте выполняется только в вырожденной точке
-     a = 2, c = 2. Контрпример к прежней формулировке теоремы 4:
-     (a, c) = (3, 2): 28 ≠ 14; (a, c) = (4, 0): 24 ≠ 16.
-  6. Точный дефект левой альтернативности в конусе a ⊙_2 c ≥ a ≥ c ≥ 2:
-       a ⊙_2 (a ⊙_2 c) - (a ⊙_2 a) ⊙_2 c = 2 * (a - c).
-
-  Автор: Alex Mokhov (ORCID: 0009-0005-7759-1974)
-  Редакция: ложная теорема «резонансной ассоциативности» заменена точной формулой
-  ассоциатора на кванте; добавлено обобщённое сдвиговое тождество.
+  7VL: Алгебраическая структура деформированной магмы (ℕ, ⊙_ε)
   Среда: Standalone Lean 4 (только Init, ноль зависимостей, ноль sorry)
 -/
 
@@ -46,16 +27,12 @@ theorem mulSym_comm (eps a b : Nat) : mulSym eps a b = mulSym eps b a := by
   dsimp [mulSym]
   rw [Nat.mul_comm a b, absDiff_comm a b]
 
-/-- Теорема 1 (Универсальный закон гибкости):
-    Для ЛЮБЫХ a, b, ε ∈ ℕ магма (ℕ, ⊙_ε) является гибкой алгеброй:
-      (a ⊙_ε b) ⊙_ε a = a ⊙_ε (b ⊙_ε a). -/
+/-- Теорема 1 (Универсальный закон гибкости) -/
 theorem mulSym_flexible (eps a b : Nat) :
     mulSym eps (mulSym eps a b) a = mulSym eps a (mulSym eps b a) := by
   rw [mulSym_comm eps b a, mulSym_comm eps (mulSym eps a b) a]
 
-/-- Теорема 2 (Зеркальная дуальность тройного произведения):
-    Для ЛЮБЫХ a, b, c, ε ∈ ℕ перестановка крайних элементов меняет местами
-    левую и правую расстановки скобок: (c ⊙_ε b) ⊙_ε a = a ⊙_ε (b ⊙_ε c). -/
+/-- Теорема 2 (Зеркальная дуальность тройного произведения) -/
 theorem mulSym_triple_mirror (eps a b c : Nat) :
     mulSym eps (mulSym eps c b) a = mulSym eps a (mulSym eps b c) := by
   rw [mulSym_comm eps c b, mulSym_comm eps (mulSym eps b c) a]
@@ -66,35 +43,19 @@ private theorem absDiff_of_ge {a b : Nat} (hab : a ≥ b) : absDiff a b = a - b 
   · rfl
   · omega
 
-/-- Теорема 3 (Обобщённое сдвиговое тождество, для ВСЕХ ε ∈ ℕ):
-    При a ≥ b и a ≥ ε деформированное умножение сводится к обычному
-    со сдвигом сомножителей на ε в противоположные стороны:
-      a ⊙_ε b = (a - ε) * (b + ε) + ε * ε.
-    При ε = 2 это даёт известный сдвиг (a ⊙_2 b) - 4 = (a - 2) * (b + 2).
-    Замечание: тождество выполняется во всём семействе ε, поэтому само по себе
-    оно не выделяет значение ε = 2 (вопрос уникальности ε требует более
-    сильного структурного свойства, например существования порога
-    единственности факторизации). -/
+/-- Теорема 3 (Обобщённое сдвиговое тождество, для ВСЕХ ε ∈ ℕ) -/
 theorem mulSym_shift_ge {eps a b : Nat} (hab : a ≥ b) (hae : a ≥ eps) :
     mulSym eps a b = (a - eps) * (b + eps) + eps * eps := by
   dsimp [mulSym]
-  rw [absDiff_of_ge hab]
-  -- цель: a * b + eps * (a - b) = (a - eps) * (b + eps) + eps * eps
-  have hL : eps * (a - b) = eps * a - eps * b := Nat.mul_sub_left_distrib eps a b
-  rw [hL]
-  simp only [Nat.mul_comm eps a]
-  -- цель: a * b + (a * eps - eps * b) = (a - eps) * (b + eps) + eps * eps
-  have hR : (a - eps) * (b + eps) + eps * eps = a * b + (a * eps - eps * b) := by
-    have e1 : (a - eps) * (b + eps) = a * (b + eps) - eps * (b + eps) :=
-      Nat.sub_mul a eps (b + eps)
-    rw [e1, Nat.mul_add, Nat.mul_add]
-    -- (a * b + a * eps) - (eps * b + eps * eps) + eps * eps = a * b + (a * eps - eps * b)
-    have hge1 : eps * eps ≤ a * eps := Nat.mul_le_mul_right eps hae
-    have hge2 : eps * b ≤ a * eps := by
-      calc eps * b ≤ eps * a := Nat.mul_le_mul_left eps hab
-        _ = a * eps := Nat.mul_comm eps a
-    omega
-  rw [hR]
+  rw [absDiff_of_ge hab, Nat.mul_sub_left_distrib, Nat.mul_comm eps a]
+  have h1 : (a - eps) * (b + eps) = (a - eps) * b + (a - eps) * eps :=
+    Nat.mul_add (a - eps) b eps
+  have h2 : (a - eps) * b = a * b - eps * b := Nat.sub_mul a eps b
+  have h3 : (a - eps) * eps = a * eps - eps * eps := Nat.sub_mul a eps eps
+  have hge1 : eps * eps ≤ a * eps := Nat.mul_le_mul_right eps hae
+  have hge2 : eps * b ≤ a * b := Nat.mul_le_mul_right b hab
+  rw [h1, h2, h3]
+  omega
 
 /-! ### 3. Вспомогательные леммы раскрытия скобок при ε = !3 = 2 -/
 
@@ -170,15 +131,13 @@ private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
   rw [h_ab]
   have h_abc : (4 + 4 * u + u * u + 4 * d2 + d2 * u) * c =
       4 * c + 4 * (u * c) + u * (u * c) + 4 * (d2 * c) + d2 * (u * c) := by
-    simp only [Nat.add_mul, Nat.mul_assoc]
+    simp only [Nat.add_mul]
   rw [h_abc, Nat.mul_sub_left_distrib]
   omega
 
 /-! ### 4. Главная теорема: замкнутая формула ассоциатора при ε = !3 = 2 -/
 
-/-- Теорема 4 (Точная формула ассоциатора в регулярном конусе b ⊙_2 c ≥ a ≥ b ≥ c при ε = !3 = 2):
-    Разрыв скобок выражается точным полиномиальным тождеством:
-      (a ⊙_2 b) ⊙_2 c + 2 * (b - c) = a ⊙_2 (b ⊙_2 c) + 2 * (a - b) * (2 * c + 3). -/
+/-- Теорема 4 (Точная формула ассоциатора в регулярном конусе b ⊙_2 c ≥ a ≥ b ≥ c при ε = !3 = 2) -/
 theorem associator_closed_form_ordered (a b c : Nat)
     (hb : b ≥ 2) (hab : a ≥ b) (hbc : b ≥ c) (hcone : mulSym 2 b c ≥ a) :
     mulSym 2 (mulSym 2 a b) c + 2 * (b - c) =
@@ -224,22 +183,16 @@ theorem associator_closed_form_ordered (a b c : Nat)
     calc 2 * d2 * (2 * c + 3) = 2 * d2 * (2 * c) + 2 * d2 * 3 := Nat.mul_add _ _ _
       _ = 4 * (d2 * c) + 6 * d2 := by
           simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
-          omega
   have h_sum1 : 2 * (4 + 4 * u + u * u + 4 * d2 + d2 * u) =
       8 + 4 * u + 2 * (2 * u + u * u) + 4 * d2 + 2 * (2 * d2 + d2 * u) := by
-    simp only [Nat.mul_add, Nat.mul_assoc]; omega
+    simp only [Nat.mul_add]; omega
   rw [h_target, h_sum1, hu_ck, hd2_ck]
   simp only [Nat.mul_add]
   omega
 
 /-! ### 5. Точный закон ассоциатора на кванте трения b = !3 = 2 -/
 
-/-- Теорема 5 (Точный закон ассоциатора на кванте b = !3 = 2; исправленная редакция):
-    На кванте b = 2 ассоциатор не обнуляется, а выражается замкнутой формулой:
-      (a ⊙_2 2) ⊙_2 c + 2 * (2 - c) = a ⊙_2 (2 ⊙_2 c) + 2 * (a - 2) * (2 * c + 3),
-    конус: 2 ≤ a ≤ 4, c ≤ 2 (поскольку 2 ⊙_2 c = 4 при c ≤ 2).
-    Строгая ассоциативность (a ⊙_2 2) ⊙_2 c = a ⊙_2 (2 ⊙_2 c) выполняется только
-    в вырожденной точке a = 2, c = 2. -/
+/-- Теорема 5 (Точный закон ассоциатора на кванте b = !3 = 2) -/
 theorem associator_at_quantum_two (a c : Nat)
     (ha : a ≥ 2) (hc : c ≤ 2) (hcon : a ≤ 4) :
     mulSym 2 (mulSym 2 a 2) c + 2 * (2 - c) =
@@ -247,21 +200,16 @@ theorem associator_at_quantum_two (a c : Nat)
   have h4 : mulSym 2 2 c = 4 := by
     rw [mulSym2_of_ge hc]; omega
   have hcone : mulSym 2 2 c ≥ a := by omega
-  exact associator_closed_form_ordered a 2 c ha (Nat.le_refl 2) hc hcone
+  exact associator_closed_form_ordered a 2 c (Nat.le_refl 2) ha hc hcone
 
-/-- Теорема 5а (Вырожденная точка строгой ассоциативности на кванте):
-    При a = 2, c = 2 скобки переставляются строго ассоциативно:
-      (2 ⊙_2 2) ⊙_2 2 = 2 ⊙_2 (2 ⊙_2 2) = 12. -/
+/-- Теорема 5а (Вырожденная точка строгой ассоциативности на кванте) -/
 theorem associativity_at_quantum_two_degenerate :
     mulSym 2 (mulSym 2 2 2) 2 = 12 ∧ mulSym 2 2 (mulSym 2 2 2) = 12 := by
   decide
 
 /-! ### 6. Точный дефект левой альтернативности -/
 
-/-- Теорема 6 (Точный дефект левой альтернативности):
-    В конусе a ⊙_2 c ≥ a ≥ c ≥ 2 левая альтернативность нарушается
-    на величину ровно 2 * (a - c):
-      a ⊙_2 (a ⊙_2 c) - (a ⊙_2 a) ⊙_2 c = 2 * (a - c). -/
+/-- Теорема 6 (Точный дефект левой альтернативности) -/
 theorem left_alternativity_defect (a c : Nat)
     (ha : a ≥ 2) (hac : a ≥ c) (hcone : mulSym 2 a c ≥ a) :
     mulSym 2 a (mulSym 2 a c) - mulSym 2 (mulSym 2 a a) c =
