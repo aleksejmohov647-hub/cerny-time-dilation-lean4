@@ -41,8 +41,20 @@ theorem mulSym2_ge_self_of_ge {x y : Nat} (hx : x ≥ 2) (hxy : x ≥ y) :
     · omega
   · omega
 
-private theorem nat_sub_eq_of_int {X Y Z : Nat} (h : (X : Int) - (Y : Int) = (Z : Int)) :
-    X - Y = Z := by
+private theorem ofNat_add_id (x y : Nat) : Int.ofNat (x + y) = Int.ofNat x + Int.ofNat y := by
+  omega
+
+private theorem ofNat_mul_id (x y : Nat) : Int.ofNat (x * y) = Int.ofNat x * Int.ofNat y := by
+  induction y with
+  | zero => simp
+  | succ k ih =>
+    have hmul : x * (k + 1) = x * k + x := Nat.mul_succ x k
+    rw [hmul, ofNat_add_id, ih]
+    have hsucc : Int.ofNat (k + 1) = Int.ofNat k + 1 := by omega
+    rw [hsucc, Int.mul_add, Int.mul_one]
+
+private theorem nat_sub_eq_of_int {X Y Z : Nat}
+    (h : Int.ofNat X - Int.ofNat Y = Int.ofNat Z) : X - Y = Z := by
   omega
 
 theorem associator_closed_form_asymptotic (a b c : Nat)
@@ -56,44 +68,42 @@ theorem associator_closed_form_asymptotic (a b c : Nat)
   have h_ab_ge_a : mulSym 2 a b ≥ a := mulSym2_ge_self_of_ge ha2 ha_ge_b
   have h_ab_ge_c : mulSym 2 a b ≥ c := Nat.le_trans ha_ge_c h_ab_ge_a
   have h_ab : mulSym 2 a b = a * b + 2 * (a - b) := by
-    dsimp [mulSym, absDiff]; split <;> omega
+    dsimp [mulSym, absDiff]; split; · rfl; · omega
   have h_bc : mulSym 2 b c = b * c + 2 * (b - c) := by
-    dsimp [mulSym, absDiff]; split <;> omega
+    dsimp [mulSym, absDiff]; split; · rfl; · omega
+  have h_ab_ge_c' : a * b + 2 * (a - b) ≥ c := by rwa [← h_ab]
+  have habc' : a ≥ b * c + 2 * (b - c) := by rwa [← h_bc]
   have h_lhs : mulSym 2 (mulSym 2 a b) c =
-      mulSym 2 a b * c + 2 * (mulSym 2 a b - c) := by
-    dsimp [mulSym, absDiff]; split; · rfl; · omega
+      (a * b + 2 * (a - b)) * c + 2 * (a * b + 2 * (a - b) - c) := by
+    rw [h_ab]; dsimp [mulSym, absDiff]; split; · rfl; · omega
   have h_rhs : mulSym 2 a (mulSym 2 b c) =
-      a * mulSym 2 b c + 2 * (a - mulSym 2 b c) := by
-    dsimp [mulSym, absDiff]; split; · rfl; · omega
-  rw [h_lhs, h_rhs, h_ab, h_bc]
+      a * (b * c + 2 * (b - c)) + 2 * (a - (b * c + 2 * (b - c))) := by
+    rw [h_bc]; dsimp [mulSym, absDiff]; split; · rfl; · omega
+  rw [h_lhs, h_rhs]
   apply nat_sub_eq_of_int
-  have habZ : ((a - b : Nat) : Int) = (a : Int) - (b : Int) := Int.ofNat_sub ha_ge_b
-  have hbcZ : ((b - c : Nat) : Int) = (b : Int) - (c : Int) := Int.ofNat_sub hbc
-  have h1Z : ((a * b + 2 * (a - b) - c : Nat) : Int) =
-      ((a * b + 2 * (a - b) : Nat) : Int) - (c : Int) := Int.ofNat_sub (by omega)
-  have h2Z : ((a - (b * c + 2 * (b - c)) : Nat) : Int) =
-      (a : Int) - ((b * c + 2 * (b - c) : Nat) : Int) := Int.ofNat_sub (by omega)
-  have h3Z : ((2 * (a * c) + a - 3 * c : Nat) : Int) =
-      ((2 * (a * c) + a : Nat) : Int) - ((3 * c : Nat) : Int) := by
+  have habZ : Int.ofNat (a - b) = Int.ofNat a - Int.ofNat b := Int.ofNat_sub ha_ge_b
+  have hbcZ : Int.ofNat (b - c) = Int.ofNat b - Int.ofNat c := Int.ofNat_sub hbc
+  have h1Z : Int.ofNat (a * b + 2 * (a - b) - c) =
+      Int.ofNat (a * b + 2 * (a - b)) - Int.ofNat c := Int.ofNat_sub h_ab_ge_c'
+  have h2Z : Int.ofNat (a - (b * c + 2 * (b - c))) =
+      Int.ofNat a - Int.ofNat (b * c + 2 * (b - c)) := Int.ofNat_sub habc'
+  have h3Z : Int.ofNat (2 * (a * c) + a - 3 * c) =
+      Int.ofNat (2 * (a * c) + a) - Int.ofNat (3 * c) := by
     apply Int.ofNat_sub
-    have hm := Nat.mul_le_mul_right c ha2
-    have hm2 : a * c ≥ 2 * c := by rw [Nat.mul_comm 2 c]; exact hm
+    have hm : 2 * c ≤ a * c := Nat.mul_le_mul_right c ha2
     omega
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at habZ hbcZ h1Z h2Z h3Z ⊢
   rw [h1Z, h2Z, h3Z]
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  simp only [ofNat_add_id, ofNat_mul_id]
   rw [habZ, hbcZ]
+  have hn2 : Int.ofNat 2 = 2 := rfl
+  have hn3 : Int.ofNat 3 = 3 := rfl
+  rw [hn2, hn3]
   simp only [Int.add_mul, Int.sub_mul, Int.mul_add, Int.mul_sub, Int.mul_assoc]
-  have hcomm1 : (b : Int) * (a : Int) = (a : Int) * (b : Int) := Int.mul_comm _ _
-  have hcomm2 : (c : Int) * (a : Int) = (a : Int) * (c : Int) := Int.mul_comm _ _
-  have hcomm3 : (c : Int) * (b : Int) = (b : Int) * (c : Int) := Int.mul_comm _ _
-  have h2ac : (2 : Int) * ((a : Int) * (c : Int)) = (a : Int) * ((2 : Int) * (c : Int)) := by
-    rw [← Int.mul_assoc, Int.mul_comm 2 (a : Int), Int.mul_assoc]
-  have h2ab : (2 : Int) * ((a : Int) * (b : Int)) = (a : Int) * ((2 : Int) * (b : Int)) := by
-    rw [← Int.mul_assoc, Int.mul_comm 2 (a : Int), Int.mul_assoc]
-  have h2bc : (2 : Int) * ((b : Int) * (c : Int)) = (b : Int) * ((2 : Int) * (c : Int)) := by
-    rw [← Int.mul_assoc, Int.mul_comm 2 (b : Int), Int.mul_assoc]
-  rw [h2ac, h2ab, h2bc]
+  have h2ab : Int.ofNat a * (2 * Int.ofNat b) = 2 * (Int.ofNat a * Int.ofNat b) :=
+    Int.mul_left_comm (Int.ofNat a) 2 (Int.ofNat b)
+  have h2ac : Int.ofNat a * (2 * Int.ofNat c) = 2 * (Int.ofNat a * Int.ofNat c) :=
+    Int.mul_left_comm (Int.ofNat a) 2 (Int.ofNat c)
+  rw [h2ab, h2ac]
   omega
 
 theorem associator_strictly_positive_asymptotic (a b c : Nat)
@@ -102,63 +112,52 @@ theorem associator_strictly_positive_asymptotic (a b c : Nat)
   have hform := associator_closed_form_asymptotic a b c hb hbc habc
   have ha_ge_b : a ≥ b := Nat.le_trans (mulSym2_ge_self_of_ge hb hbc) habc
   have ha2 : a ≥ 2 := Nat.le_trans hb ha_ge_b
-  have hac_prod_ge : a * c ≥ 2 * c := by
-    have hm := Nat.mul_le_mul_right c ha2
-    rw [Nat.mul_comm 2 c]; exact hm
+  have hac_prod_ge : 2 * c ≤ a * c := Nat.mul_le_mul_right c ha2
   omega
 
-theorem left_alternativity_exact_defect (a c : Nat) (hc : c ≥ 2) (hac : a ≥ c + 2) :
+theorem left_alternativity_exact_defect (a c : Nat) (hc : c ≥ 2) (hac : a ≥ c) :
     mulSym 2 a (mulSym 2 a c) - mulSym 2 (mulSym 2 a a) c =
-      2 * (a - 2) * (a - c - 2) := by
-  have ha2 : a ≥ 2 := by omega
+      2 * (a - c) := by
+  have ha2 : a ≥ 2 := Nat.le_trans hc hac
   have h_aa : mulSym 2 a a = a * a := by
     dsimp [mulSym, absDiff]; split <;> omega
   have h_ac : mulSym 2 a c = a * c + 2 * (a - c) := by
-    dsimp [mulSym, absDiff]; split <;> omega
+    dsimp [mulSym, absDiff]; split; · rfl; · omega
   have h_ac_ge_a : a * c + 2 * (a - c) ≥ a := by
     have hm : a * c ≥ a * 2 := Nat.mul_le_mul_left a hc
     omega
   have h_aa_ge_c : a * a ≥ c := by
     have hm : a * a ≥ a * 2 := Nat.mul_le_mul_left a ha2
     omega
-  have h_aa_ge_ac : a * a ≥ a * c + 2 * (a - c) := by
-    have hsplit : a = c + (a - c) := by omega
-    have hmul : a * a = a * c + a * (a - c) := by
-      calc a * a = a * (c + (a - c)) := by rw [← hsplit]
-        _ = a * c + a * (a - c) := Nat.mul_add a c (a - c)
-    have hm : a * (a - c) ≥ 2 * (a - c) := by
-      have h1 := Nat.mul_le_mul_right (a - c) ha2
-      rw [Nat.mul_comm 2 (a - c)]; exact h1
-    omega
   have h_lhs : mulSym 2 (mulSym 2 a a) c = a * a * c + 2 * (a * a - c) := by
     rw [h_aa]; dsimp [mulSym, absDiff]; split; · rfl; · omega
   have h_rhs : mulSym 2 a (mulSym 2 a c) =
       a * (a * c + 2 * (a - c)) + 2 * (a * c + 2 * (a - c) - a) := by
-    rw [h_ac]; dsimp [mulSym, absDiff]; split; · omega; · rfl
+    rw [h_ac]; dsimp [mulSym, absDiff]; split <;> omega
   rw [h_lhs, h_rhs]
   apply nat_sub_eq_of_int
-  have hacZ : ((a - c : Nat) : Int) = (a : Int) - (c : Int) := Int.ofNat_sub (by omega)
-  have h1Z : ((a * c + 2 * (a - c) - a : Nat) : Int) =
-      ((a * c + 2 * (a - c) : Nat) : Int) - (a : Int) := Int.ofNat_sub h_ac_ge_a
-  have h2Z : ((a * a - c : Nat) : Int) = ((a * a : Nat) : Int) - (c : Int) :=
+  have hacZ : Int.ofNat (a - c) = Int.ofNat a - Int.ofNat c := Int.ofNat_sub hac
+  have h1Z : Int.ofNat (a * c + 2 * (a - c) - a) =
+      Int.ofNat (a * c + 2 * (a - c)) - Int.ofNat a := Int.ofNat_sub h_ac_ge_a
+  have h2Z : Int.ofNat (a * a - c) = Int.ofNat (a * a) - Int.ofNat c :=
     Int.ofNat_sub h_aa_ge_c
-  have ha2Z : ((a - 2 : Nat) : Int) = (a : Int) - 2 := Int.ofNat_sub ha2
-  have hac2Z : ((a - c - 2 : Nat) : Int) = (a : Int) - (c : Int) - 2 := Int.ofNat_sub (by omega)
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hacZ h1Z h2Z ha2Z hac2Z ⊢
-  rw [h1Z, h2Z, ha2Z, hac2Z]
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  rw [h1Z, h2Z]
+  simp only [ofNat_add_id, ofNat_mul_id]
   rw [hacZ]
+  have hn2 : Int.ofNat 2 = 2 := rfl
+  rw [hn2]
   simp only [Int.add_mul, Int.sub_mul, Int.mul_add, Int.mul_sub, Int.mul_assoc]
-  have h2ac : (2 : Int) * ((a : Int) * (c : Int)) = (a : Int) * ((2 : Int) * (c : Int)) := by
-    rw [← Int.mul_assoc, Int.mul_comm 2 (a : Int), Int.mul_assoc]
-  have h2aa : (2 : Int) * ((a : Int) * (a : Int)) = (a : Int) * ((2 : Int) * (a : Int)) := by
-    rw [← Int.mul_assoc, Int.mul_comm 2 (a : Int), Int.mul_assoc]
+  have h2ac : Int.ofNat a * (2 * Int.ofNat c) = 2 * (Int.ofNat a * Int.ofNat c) :=
+    Int.mul_left_comm (Int.ofNat a) 2 (Int.ofNat c)
+  have h2aa : Int.ofNat a * (2 * Int.ofNat a) = 2 * (Int.ofNat a * Int.ofNat a) :=
+    Int.mul_left_comm (Int.ofNat a) 2 (Int.ofNat a)
   rw [h2ac, h2aa]
   omega
 
 theorem associator_concrete_witnesses :
     mulSym 2 (mulSym 2 10 3) 2 - mulSym 2 10 (mulSym 2 3 2) = 88 ∧
-    mulSym 2 5 (mulSym 2 5 2) - mulSym 2 (mulSym 2 5 5) 2 = 6 := by
+    mulSym 2 5 (mulSym 2 5 2) - mulSym 2 (mulSym 2 5 5) 2 = 6 ∧
+    mulSym 2 6 (mulSym 2 6 2) - mulSym 2 (mulSym 2 6 6) 2 = 8 := by
   decide
 
 end DiscreteTime7VL_AssociatorAlgebra
