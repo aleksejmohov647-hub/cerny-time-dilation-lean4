@@ -87,32 +87,15 @@ private theorem expand_rhs_prod (u d2 c k : Nat) :
       4 * c + 4 * (u * c) + u * (u * c) + 2 * (d2 * c) + d2 * (u * c) +
       4 * k + 2 * (u * k) + 2 * (d2 * k) := by
   simp only [Nat.add_mul, Nat.mul_add]
-  have t1 : u * (c * 4) = 4 * (u * c) := by
-    calc u * (c * 4) = u * (4 * c) := by rw [Nat.mul_comm c 4]
-      _ = (u * 4) * c := (Nat.mul_assoc u 4 c).symm
-      _ = (4 * u) * c := by rw [Nat.mul_comm u 4]
-      _ = 4 * (u * c) := Nat.mul_assoc 4 u c
-  have t2 : u * (c * 2) = 2 * (u * c) := by
-    calc u * (c * 2) = u * (2 * c) := by rw [Nat.mul_comm c 2]
-      _ = (u * 2) * c := (Nat.mul_assoc u 2 c).symm
-      _ = (2 * u) * c := by rw [Nat.mul_comm u 2]
-      _ = 2 * (u * c) := Nat.mul_assoc 2 u c
-  have t3 : d2 * (c * 2) = 2 * (d2 * c) := by
-    calc d2 * (c * 2) = d2 * (2 * c) := by rw [Nat.mul_comm c 2]
-      _ = (d2 * 2) * c := (Nat.mul_assoc d2 2 c).symm
-      _ = (2 * d2) * c := by rw [Nat.mul_comm d2 2]
-      _ = 2 * (d2 * c) := Nat.mul_assoc 2 d2 c
-  have t4 : u * (k * 2) = 2 * (u * k) := by
-    calc u * (k * 2) = u * (2 * k) := by rw [Nat.mul_comm k 2]
-      _ = (u * 2) * k := (Nat.mul_assoc u 2 k).symm
-      _ = (2 * u) * k := by rw [Nat.mul_comm u 2]
-      _ = 2 * (u * k) := Nat.mul_assoc 2 u k
-  have t5 : d2 * (k * 2) = 2 * (d2 * k) := by
-    calc d2 * (k * 2) = d2 * (2 * k) := by rw [Nat.mul_comm k 2]
-      _ = (d2 * 2) * k := (Nat.mul_assoc d2 2 k).symm
-      _ = (2 * d2) * k := by rw [Nat.mul_comm d2 2]
-      _ = 2 * (d2 * k) := Nat.mul_assoc 2 d2 k
-  rw [t1, t2, t3, t4, t5]
+  have t1 : 2 * (2 * c) = 4 * c := by
+    rw [← Nat.mul_assoc]; rfl
+  have t2 : u * (2 * c) = 2 * (u * c) := by ac_rfl
+  have t3 : d2 * (2 * c) = 2 * (d2 * c) := by ac_rfl
+  have t4 : 2 * (2 * k) = 4 * k := by
+    rw [← Nat.mul_assoc]; rfl
+  have t5 : u * (2 * k) = 2 * (u * k) := by ac_rfl
+  have t6 : d2 * (2 * k) = 2 * (d2 * k) := by ac_rfl
+  rw [t1, t2, t3, t4, t5, t6]
   omega
 
 private theorem lhs_canonical (u d2 c k : Nat) (_hbc : 2 + u = c + k) :
