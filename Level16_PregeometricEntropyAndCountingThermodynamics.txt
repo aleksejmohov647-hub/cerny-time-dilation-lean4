@@ -1,3 +1,28 @@
+set_option maxHeartbeats 2000000
+
+namespace Level0_Difference
+def saturationDim : Nat := 3
+def stateSpaceCard : Nat := 2 ^ saturationDim
+end Level0_Difference
+
+namespace Level2_OctonionsAndTamariTime
+open Level0_Difference
+
+abbrev OctBasis := Fin stateSpaceCard
+
+def octMulBasis (i j : OctBasis) : Int × OctBasis :=
+  if i.val == 0 then (1, j)
+  else if j.val == 0 then (1, i)
+  else if i == j then (-1, 0)
+  else
+    let a := i.val - 1
+    let b := j.val - 1
+    let c := ((a + 1) ^^^ (b + 1)) - 1
+    let sgn : Int :=
+      if (b == (a + 1) % 7) || (b == (a + 3) % 7) || (a == (b + 2) % 7) then 1 else -1
+    (sgn, ⟨c + 1, by omega⟩)
+
+end Level2_OctonionsAndTamariTime
 namespace Level16_PregeometricEntropyAndCountingThermodynamics
 
 open Level0_Difference
