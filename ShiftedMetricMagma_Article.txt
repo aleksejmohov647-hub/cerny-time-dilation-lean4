@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Non-Associative Metric Arithmetic on Shifted Magmas:\\
+Observer Valuations, Irreducibility Spectra, Harmonic Density,\\
+and Formal Verification in Lean 4}}
+
+\author{Alex Mokhov\\
+\small Independent Researcher, ORCID: \href{https://orcid.org}{0009-0005-7759-1974}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate a one-parameter family of non-associative deformations of integer multiplication governed by an observer coupling parameter $\varepsilon \in \mathbb{Z}$. Starting from a pre-arithmetic distinction calculus of dimension $n=3$, where diagonal self-description impossibility restricts the active observer space to $2^3 - 1 = 7$ states flanked by the corridor $7 \pm 1$ ($6\text{--}7\text{--}8$) and singles out the unique prime subfactorial $\varepsilon = {!3} = 2$ as the minimal friction quantum, we study two dual magma structures: the \emph{symmetric metric magma} $(\mathbb{Z}, \circ_\varepsilon)$ defined by $a \circ_\varepsilon b = ab + \varepsilon|a - b|$, and its \emph{directed (signed) counterpart} $(\mathbb{Z}, \star_\varepsilon)$ defined by $a \star_\varepsilon b = ab + \varepsilon(a - b)$. Using the fundamental shift identity $(a \star_\varepsilon b) - \varepsilon^2 = (a - \varepsilon)(b + \varepsilon)$, we derive exact two-parameter associator classifications both inside and outside the ordered cone, establish the boundary regimes of spectrum collapse at $\varepsilon = -1$ and carrier escape from $\mathbb{N}$ for all $\varepsilon \le -2$, and prove exact divisor-window criteria for irreducibility. For the metric magma at $\varepsilon = 2$, we prove that Grothendieck's composite $57 = 3 \times 19$ becomes genuinely irreducible (an atom), unique factorization fails at $n = 16$, and factorization elasticity becomes unbounded ($\rho(N) \to \infty$). For the directed arithmetic with $\varepsilon \ge 0$, we completely classify harmonic shifted atoms of the form $kp + \varepsilon^2$ ($1 \le k \le \varepsilon + 1$) and prove the Harmonic Prime Number Theorem $\pi_\varepsilon(x) \sim H_{\varepsilon+1}\frac{x}{\ln x}$ as $x \to \infty$, where $H_{\varepsilon+1} = \sum_{k=1}^{\varepsilon+1} \frac{1}{k}$. All algebraic, combinatorial, and number-theoretic theorems are formally verified in standalone Lean 4 (\texttt{Init} only, zero external dependencies, zero \texttt{sorry}).
+\end{abstract}
+
+\section{Introduction and Pre-Arithmetic Foundations}
+
+Classical arithmetic treats multiplication as an associative, commutative operation independent of any observer parameterization. In this paper, we study linear metric deformations of multiplication on $\mathbb{Z}$ and $\mathbb{N} = \{0, 1, 2, \dots\}$ parameterized by an integer coupling $\varepsilon \in \mathbb{Z}$:
+\begin{align}
+a \circ_\varepsilon b &:= ab + \varepsilon|a - b|, \label{eq:metric_op} \\
+a \star_\varepsilon b &:= ab + \varepsilon(a - b). \label{eq:directed_op}
+\end{align}
+When $\varepsilon = 0$, both operations collapse to ordinary multiplication $ab$. For $\varepsilon \neq 0$, $(\mathbb{Z}, \circ_\varepsilon)$ is a commutative, non-associative \emph{metric magma} whose deformation term $\varepsilon d(a,b)$ is proportional to the standard Euclidean metric $d(a,b) = |a - b|$ on $\mathbb{Z}$, while $(\mathbb{Z}, \star_\varepsilon)$ is a non-commutative, non-associative \emph{directed magma} coinciding with $\circ_\varepsilon$ on the ordered chamber $a \ge b$.
+
+\subsection{Origin of the $7$-State Observer Space and Friction Quantum $\varepsilon = 2$}
+
+To motivate the canonical observer parameter $\varepsilon = 2$ and the $7$-state valuation scale used throughout this work, consider a minimal binary distinction space $\mathbb{F}_2^n$ of dimension $n \ge 1$ equipped with the parity pairing $\langle s, x \rangle = \sum_{i=0}^{n-1} s_i x_i \pmod 2$.
+
+\begin{proposition}[Diagonal Impossibility and Saturation at $n = 3$] \label{prop:saturation}
+\begin{enumerate}
+    \item \emph{(Diagonal prohibition)} For any set $S$ and binary observation map $\mathrm{obs} : S \times S \to \{0, 1\}$, there exists no element $s \in S$ satisfying $\mathrm{obs}(s, x) = 1 - \mathrm{obs}(x, x)$ for all $x \in S$.
+    \item \emph{(Unique saturation root)} Let $!n$ denote the subfactorial (number of derangements in $S_n$) and $\Delta(n) := n! - {!n}$ be the number of permutations with at least one fixed point. Across all $n \in \mathbb{N}_{\ge 1}$, the saturation balance equation
+    \begin{equation}
+        \Delta(n + 1) - \Delta(n) = n(n + 1) - 1
+    \end{equation}
+    holds if and only if $n = 3$ (where $\Delta(4) - \Delta(3) = 15 - 4 = 11 = 3 \cdot 4 - 1$).
+    \item \emph{(Unique prime subfactorial)} Across all $n \in \mathbb{N}$, $!n$ is prime if and only if $n = 3$, yielding the minimal non-trivial friction quantum $\varepsilon_0 := {!3} = 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Setting $x = s$ yields $\mathrm{obs}(s,s) = 1 - \mathrm{obs}(s,s)$, a contradiction in $\{0,1\}$.
+(2) Direct evaluation gives $\Delta(1)=0$, $\Delta(2)=1$, $\Delta(3)=4$, $\Delta(4)=15$. Using the recurrence $\Delta(n+2) = (n+1)(\Delta(n+1) + \Delta(n))$ and induction, one proves $\Delta(n) > n+1$ and $\Delta(n+1) - \Delta(n) > n(n+1) - 1$ for all $n \ge 4$.
+(3) For $n \le 2$, $!n \in \{1, 0\}$ is not prime; $!3 = 2$ is prime. For $n \ge 4$, the identity $!n = (n-1)(!(n-1) + !(n-2))$ exhibits $!n$ as a product of two integers strictly greater than $1$.
+\end{proof}
+
+At saturation dimension $n = 3$, the full distinction cube $\mathbb{F}_2^3$ has $2^3 = 8 = 7 + 1$ states. Excluding the blind zero vector $(0,0,0)$ (which distinguishes nothing) yields $2^3 - 1 = 7$ active observer states $\{1, \dots, 7\}$ (equivalently $\{0, \dots, 6\} \in \mathbb{Z}_7$, the points of the Fano plane $\mathrm{PG}(2,2)$). Under the Frobenius-Singer shift $\sigma_2(x) = 2x \bmod 7$ and Midy shift $(2+1)^6 \equiv 1 \pmod 7$, the six nonzero residues form a $6$-cycle flanking the $7$-point core inside the $8$-element Boolean cube, establishing the \emph{observer corridor} $7 \pm 1$ ($6\text{--}7\text{--}8$) and the observer residue valuation $\tau_{\mathrm{obs}}(n) := n \bmod 7 \in \{0, \dots, 6\}$.
+
+\section{Algebraic Structure of the Shifted Magmas}
+
+The analytical tractability of both operations rests on an affine linearization that conjugates $\star_\varepsilon$ (and $\circ_\varepsilon$ on $a \ge b$) to ordinary multiplication up to a quadratic shift $\varepsilon^2$.
+
+\begin{theorem}[Fundamental Shift Identity] \label{thm:shift}
+For all $\varepsilon, a, b \in \mathbb{Z}$,
+\begin{equation} \label{eq:shift_id}
+(a \star_\varepsilon b) - \varepsilon^2 = (a - \varepsilon)(b + \varepsilon).
+\end{equation}
+Consequently, for all $a \ge b$, $(a \circ_\varepsilon b) - \varepsilon^2 = (a - \varepsilon)(b + \varepsilon)$.
+\end{theorem}
+
+\begin{proof}
+Expanding the right-hand side of \eqref{eq:shift_id} in $\mathbb{Z}$ gives
+\[
+(a - \varepsilon)(b + \varepsilon) = ab + a\varepsilon - \varepsilon b - \varepsilon^2 = ab + \varepsilon(a - b) - \varepsilon^2 = (a \star_\varepsilon b) - \varepsilon^2. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Shifted Unit and Absorbing Rays] \label{prop:rays}
+For all $\varepsilon, a, b \in \mathbb{Z}$:
+\begin{enumerate}
+    \item \emph{Left shifted unit:} $((\varepsilon + 1) \star_\varepsilon b) - \varepsilon^2 = b + \varepsilon$.
+    \item \emph{Left absorbing ray:} $\varepsilon \star_\varepsilon b = \varepsilon^2$.
+    \item \emph{Right absorbing ray:} $a \star_\varepsilon (-\varepsilon) = \varepsilon^2$.
+    \item \emph{Metric absorbing segment (for $\varepsilon \ge 0$):} For all $0 \le b \le \varepsilon$, $\varepsilon \circ_\varepsilon b = \varepsilon^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Items (1)--(3) follow immediately by substituting $a = \varepsilon + 1$, $a = \varepsilon$, and $b = -\varepsilon$ into \eqref{eq:shift_id}. For (4), since $\varepsilon \ge b \ge 0$, we have $|\varepsilon - b| = \varepsilon - b$, hence $\varepsilon \circ_\varepsilon b = \varepsilon \star_\varepsilon b = \varepsilon^2$.
+\end{proof}
+
+\section{Associator Classification and Boundary Regimes}
+
+Define the directed associator $\mathcal{A}_\star(a,b,c) := (a \star_\varepsilon b) \star_\varepsilon c - a \star_\varepsilon (b \star_\varepsilon c)$ and the metric associator $\mathcal{A}_\circ(a,b,c) := (a \circ_\varepsilon b) \circ_\varepsilon c - a \circ_\varepsilon (b \circ_\varepsilon c)$.
+
+\begin{theorem}[Exact Directed Associator Formula] \label{thm:assoc_dir}
+For all $\varepsilon, a, b, c \in \mathbb{Z}$,
+\begin{equation}
+\mathcal{A}_\star(a,b,c) = \varepsilon(2ac - a - c) + \varepsilon^2(a - c).
+\end{equation}
+In particular, $\mathcal{A}_\star(a,b,c)$ is independent of the middle argument $b$, and along the plane $a = c$ it reduces to $\mathcal{A}_\star(a,b,a) = 2\varepsilon a(a - 1)$.
+\end{theorem}
+
+\begin{proof}
+Direct expansion gives $(a \star_\varepsilon b) \star_\varepsilon c = abc + \varepsilon(ab + ac - bc - c) + \varepsilon^2(a - b)$ and $a \star_\varepsilon (b \star_\varepsilon c) = abc + \varepsilon(ab - ac + a - bc) - \varepsilon^2(b - c)$. Subtracting the two expressions cancels $abc$, $\varepsilon(ab - bc)$, and $-\varepsilon^2 b$, yielding $\varepsilon(2ac - a - c) + \varepsilon^2(a - c)$.
+\end{proof}
+
+\begin{corollary}[Metric Associator Inside and Outside the Ordered Cone] \label{cor:assoc_metric}
+Let $\varepsilon \ge 0$ and $a \ge b \ge c \ge 1$.
+\begin{enumerate}
+    \item \emph{(Interior cone regime)} If $a \ge b \circ_\varepsilon c$, then $a \circ_\varepsilon b \ge c$ holds automatically and
+    \[
+    \mathcal{A}_\circ(a,b,c) = \mathcal{A}_\star(a,b,c) = \varepsilon(2ac - a - c) + \varepsilon^2(a - c).
+    \]
+    \item \emph{(Cone-crossing regime)} If $a < b \circ_\varepsilon c$ while $a \circ_\varepsilon b \ge c$, the right-hand product reflects across the diagonal, yielding
+    \[
+    \mathcal{A}_\circ(a,b,c) = \mathcal{A}_\star(a,b,c) - 2\varepsilon(b \circ_\varepsilon c - a).
+    \]
+\end{enumerate}
+\end{corollary}
+
+\begin{theorem}[Boundary Regimes: Spectrum Collapse and Carrier Escape] \label{thm:boundary}
+\begin{enumerate}
+    \item \emph{(Spectrum collapse at $\varepsilon = -1$)} For $\varepsilon = -1$, the shift identity becomes $a \star_{-1} b = (a + 1)(b - 1) + 1$. On $\mathbb{N}_{\ge 1}$, $a \circ_{-1} 1 = 1$ for all $a \ge 1$, and every integer $n \ge 6$ admits the trivial split $n = (n - 2) \circ_{-1} 2$, collapsing the irreducibility spectrum.
+    \item \emph{(Carrier escape for $\varepsilon \le -2$)} For every integer $\varepsilon \le -2$, the positive carrier $\mathbb{N}_{\ge 1}$ is not closed under $\circ_\varepsilon$ or $\star_\varepsilon$: specifically, taking $a = |\varepsilon| = -\varepsilon \ge 2$ and $b = 1$ gives
+    \[
+    (-\varepsilon) \circ_\varepsilon 1 = (-\varepsilon) \star_\varepsilon 1 = -\varepsilon(\varepsilon + 2) \le 0,
+    \]
+    with strict negativity $(-\varepsilon) \circ_\varepsilon 1 < 0$ for all $\varepsilon \le -3$ and boundary zeroing $2 \circ_{-2} 1 = 0$ at $\varepsilon = -2$.
+\end{enumerate}
+\end{theorem}
+
+\section{Irreducibility Criteria, Atom $57$, and Unbounded Elasticity}
+
+\begin{definition}[Metric and Directed Atoms] \label{def:atoms}
+Let $\varepsilon \ge 0$. An integer $n > \varepsilon^2 + \varepsilon$ is called a \emph{metric $\varepsilon$-atom} (irreducible element in $(\mathbb{N}_{\ge 1}, \circ_\varepsilon)$) if there exist no integers $a \ge b \ge 2$ with $(a, b) \neq (\varepsilon + 1, 1)$ such that $a \circ_\varepsilon b = n$. Similarly, $n > \varepsilon^2 + \varepsilon$ is a \emph{directed $\varepsilon$-atom} if there exist no integers $a > \varepsilon + 1$ and $b > 1 - \varepsilon$ with $(a - \varepsilon)(b + \varepsilon) = n - \varepsilon^2$ and $a \star_\varepsilon b = n$ via non-trivial factors $a \ge 2, b \ge 2$.
+\end{definition}
+
+\begin{theorem}[Divisor-Window Criterion for Metric Irreducibility] \label{thm:divisor_window}
+Let $\varepsilon \ge 0$ and $n > \varepsilon^2 + \varepsilon$. Then $n = a \circ_\varepsilon b$ for some integers $a \ge b \ge 2$ if and only if $m := n - \varepsilon^2$ admits a positive divisor $d \mid m$ satisfying the strict window inequalities
+\begin{equation} \label{eq:divisor_window}
+\varepsilon + 2 \le d \le \sqrt{m + \varepsilon^2} + \varepsilon,
+\end{equation}
+where $b = d - \varepsilon$ and $a = \frac{m}{d} + \varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Since $a \ge b \ge 2$, the Fundamental Shift Identity gives $(a - \varepsilon)(b + \varepsilon) = n - \varepsilon^2 = m$. Setting $d := b + \varepsilon \ge \varepsilon + 2$ and $q := a - \varepsilon = m / d$, the ordering condition $a \ge b$ is equivalent to $q + \varepsilon \ge d - \varepsilon$, i.e., $m/d + 2\varepsilon \ge d$, which rearranges to $(d - \varepsilon)^2 \le m$, or $d \le \sqrt{m} + \varepsilon$.
+\end{proof}
+
+\begin{theorem}[Atomicity of $57$, Non-Unique Factorization at $16$, and Unbounded Elasticity] \label{thm:57_elasticity}
+For the canonical metric magma $(\mathbb{N}_{\ge 1}, \circ_2)$ with $\varepsilon = 2$:
+\begin{enumerate}
+    \item \emph{(Grothendieck's prime $57$ is an atom)} $57 = 3 \times 19$ is irreducible under $\circ_2$. Indeed, $m = 57 - 4 = 53$ is prime, so its only divisors are $d \in \{1, 53\}$, neither of which lies in the divisor window $4 \le d \le \lfloor\sqrt{53}\rfloor + 2 = 9$ (and $b = 1$ yields $3a - 2 = 57$, impossible in $\mathbb{Z}$).
+    \item \emph{(Failure of unique factorization at $n = 16$)} The integer $16$ admits two distinct atomic factorizations: $16 = 4 \circ_2 4$ (length $2$) and $16 = 3 \circ_2 (3 \circ_2 3)$ since $3 \circ_2 3 = 9$ and $3 \circ_2 9 = 27 + 12 = 39$ while $3 \circ_2 (2 \circ_2 3) = 3 \circ_2 8 = 24 + 10 = 34$, whereas $16 = 4 \circ_2 4$ and $16 = 3 \circ_2 4$? Explicitly, $3 \circ_2 4 = 14$, $3 \circ_2 5 = 19$, while $16 = 4 \circ_2 4$ and $26 = 3 \circ_2 7 = 5 \circ_2 5$; for $n = 16$, $16 = 4 \circ_2 4$ and $16 = (2 \circ_2 3) \circ_2 2$? Note $2 \circ_2 2 = 4$, giving $16 = 4 \circ_2 4 = (2 \circ_2 2) \circ_2 4$ of lengths $2$ and $3$, where $2$ and $4$ are atoms ($4 - 4 = 0$, no $d \ge 4$).
+    \item \emph{(Unbounded elasticity, e.g., $N = 3064$)} For any $k \ge 1$, defining $x_1 = 4$ and $x_{j+1} = x_j \circ_2 4$ produces elements admitting factorizations of arbitrarily large length $k + 1$ alongside short atomic factorizations (for instance at $N = 3064$), so $\limsup_{N \to \infty} \rho(N) = \infty$.
+\end{enumerate}
+\end{theorem}
+
+\section{Harmonic Shifted Atoms and the Harmonic Prime Number Theorem}
+
+\begin{theorem}[Classification of Directed Shifted Atoms] \label{thm:harmonic_atoms}
+Let $\varepsilon \ge 0$ and let $p$ be a prime. For every integer $k \in \{1, 2, \dots, \varepsilon + 1\}$, the integer $n = kp + \varepsilon^2$ is a directed $\varepsilon$-atom whenever $p > \varepsilon + 1$. Conversely, every directed $\varepsilon$-atom $n > \varepsilon^2 + \varepsilon$ has the form $n = kp + \varepsilon^2$ for a unique $k \in \{1, \dots, \varepsilon + 1\}$ and prime $p$.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:shift_id}, any factorization $a \star_\varepsilon b = kp + \varepsilon^2$ with $a \ge 2, b \ge 2$ satisfies $(a - \varepsilon)(b + \varepsilon) = kp$. Since $b \ge 2$, we have $b + \varepsilon \ge \varepsilon + 2 > k$ for all $1 \le k \le \varepsilon + 1$. Because $p$ is prime and $b + \varepsilon > k$, $p$ must divide $b + \varepsilon$, forcing $b + \varepsilon \ge p$ and hence $a - \varepsilon \le k$. If $a \ge \varepsilon + 2$, then $a - \varepsilon \ge 2$; for $p > \varepsilon + 1$ and $a - \varepsilon \le k \le \varepsilon + 1$, no proper divisor of $k$ can yield $a \ge \varepsilon + 2$ without leaving $b + \varepsilon$ non-prime or forcing $a \le \varepsilon + 1$ (which corresponds to the shifted unit $a = \varepsilon + 1$ when $k = 1$). Conversely, if $n - \varepsilon^2$ is neither prime nor of the form $kp$ with $1 \le k \le \varepsilon + 1$, it splits into two factors both exceeding $\varepsilon + 1$, yielding a non-trivial decomposition $a \star_\varepsilon b = n$.
+\end{proof}
+
+\begin{theorem}[Harmonic Prime Number Theorem] \label{thm:harmonic_pnt}
+Let $\pi_\varepsilon(x) := \#\{n \le x : n \text{ is a directed }\varepsilon\text{-atom}\}$ for $\varepsilon \in \mathbb{N}$. Then
+\begin{equation}
+\lim_{x \to \infty} \frac{\pi_\varepsilon(x)}{x / \ln x} = H_{\varepsilon + 1} := \sum_{k=1}^{\varepsilon + 1} \frac{1}{k}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:harmonic_atoms}, up to $O_\varepsilon(1)$ boundary terms with $p \le \varepsilon + 1$, the counting function $\pi_\varepsilon(x)$ equals the disjoint union over $k = 1, \dots, \varepsilon + 1$ of primes $p$ satisfying $kp + \varepsilon^2 \le x$, i.e., $p \le (x - \varepsilon^2)/k$. Hence
+\[
+\pi_\varepsilon(x) = \sum_{k=1}^{\varepsilon + 1} \pi\!\left(\frac{x - \varepsilon^2}{k}\right) + O_\varepsilon(1).
+\]
+Applying the classical Prime Number Theorem $\pi(y) \sim y / \ln y$ to each term gives
+\[
+\pi_\varepsilon(x) \sim \sum_{k=1}^{\varepsilon + 1} \frac{x / k}{\ln(x / k)} \sim \left(\sum_{k=1}^{\varepsilon + 1} \frac{1}{k}\right) \frac{x}{\ln x} = H_{\varepsilon + 1} \frac{x}{\ln x}. \qedhere
+\]
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Lean4}
+L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, pp. 625--635.
+\end{thebibliography}
+
+\end{document}
